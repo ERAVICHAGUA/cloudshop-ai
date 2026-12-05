@@ -137,8 +137,16 @@ def _build_graph(db: Session):
             # Limpiar la línea de la respuesta visible
             raw = re.sub(r"\nADD_TO_CART:\[[0-9,\s]*\]", "", raw).strip()
 
-        # Si era saludo/tema general, no devolvemos productos en la lista
-        products_to_return = [] if (is_greeting or not catalog_context) else state["products"]
+        # Si era saludo/tema general, no devolvemos productos
+        # Si es consulta de productos, devolvemos SOLO los que la IA mencionó por nombre
+        if is_greeting or not catalog_context:
+            products_to_return = []
+        else:
+            answer_lower = raw.lower()
+            products_to_return = [
+                p for p in state["products"]
+                if p.name.lower() in answer_lower
+            ]
 
         return {**state, "answer": raw, "add_to_cart": add_to_cart, "products": products_to_return}
 
