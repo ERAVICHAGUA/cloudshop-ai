@@ -9,6 +9,19 @@ export const productImages = {
   "Mouse Pad XL": "/products/mousepad-xl.jpg",
   "Hub USB-C 6 en 1": "/products/hub-usbc.jpg",
   "Parlante Bluetooth Sony": "/products/parlante-sony.jpg",
+  "Laptop 14” Ryzen 5": "/products/laptop-lenovo.jpg",
+  "Laptop 15.6” Core i7": "/products/laptop-lenovo.jpg",
+  "Monitor IPS 27” QHD": "/products/monitor-samsung.jpg",
+  "Monitor 24” Full HD 100 Hz": "/products/monitor-samsung.jpg",
+  "Mouse inalámbrico silencioso": "/products/mouse-logitech.jpg",
+  "Teclado mecánico TKL RGB": "/products/teclado-redragon.jpg",
+  "Webcam Full HD con micrófono": "/products/webcam-logitech.jpg",
+  "Audífonos Bluetooth con cancelación de ruido": "/products/audifonos-jbl.jpg",
+  "Parlante Bluetooth resistente a salpicaduras": "/products/parlante-sony.jpg",
+  "SSD NVMe 2 TB": "/products/ssd-kingston.jpg",
+  "SSD SATA 500 GB": "/products/ssd-kingston.jpg",
+  "Hub USB-C 8 en 1": "/products/hub-usbc.jpg",
+  "Mouse pad XXL antideslizante": "/products/mousepad-xl.jpg",
 };
 
 export const productCategories = {
@@ -22,6 +35,19 @@ export const productCategories = {
   "Mouse Pad XL": "Accesorios",
   "Hub USB-C 6 en 1": "Accesorios",
   "Parlante Bluetooth Sony": "Audio",
+  "Laptop 14” Ryzen 5": "Laptops",
+  "Laptop 15.6” Core i7": "Laptops",
+  "Monitor IPS 27” QHD": "Monitores",
+  "Monitor 24” Full HD 100 Hz": "Monitores",
+  "Mouse inalámbrico silencioso": "Periféricos",
+  "Teclado mecánico TKL RGB": "Periféricos",
+  "Webcam Full HD con micrófono": "Periféricos",
+  "Audífonos Bluetooth con cancelación de ruido": "Audio",
+  "Parlante Bluetooth resistente a salpicaduras": "Audio",
+  "SSD NVMe 2 TB": "Almacenamiento",
+  "SSD SATA 500 GB": "Almacenamiento",
+  "Hub USB-C 8 en 1": "Accesorios",
+  "Mouse pad XXL antideslizante": "Accesorios",
 };
 
 export const categoryList = [
