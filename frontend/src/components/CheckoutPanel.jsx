@@ -29,11 +29,17 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
   const [refreshCount, setRefreshCount] = useState(0);
   const [step, setStep] = useState(orderId ? 2 : 1);
   const [method, setMethod] = useState("");
+  const [demoApproved, setDemoApproved] = useState(false);
   const [delivery, setDelivery] = useState({ address: "", district: "", city: "" });
   const dialogRef = useRef(null);
+  const demoDoneRef = useRef(null);
   const requestId = useRef(null);
   const sending = useRef(false);
   const token = auth.authToken;
+
+  useEffect(() => {
+    if (demoApproved) demoDoneRef.current?.focus();
+  }, [demoApproved]);
 
   useEffect(() => {
     if (orderId) return;
@@ -101,6 +107,11 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
     if (!details.address || !details.district || !details.city) return;
     setDelivery(details);
     setStep(2);
+  }
+
+  function openPayment() {
+    setDemoApproved(false);
+    dialogRef.current?.showModal();
   }
 
   const [statusTitle, statusDescription] = statusMessages[order?.status] ?? [
@@ -237,10 +248,10 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
           {!orderId && step === 2 && (
             <>
               <button className="primary-button" disabled={!method || available === null}
-                onClick={() => dialogRef.current?.showModal()}>
+                onClick={openPayment}>
                 Continuar
               </button>
-              {available === false && <p className="checkout-note">Vista de prueba. Los cobros están desactivados.</p>}
+              {available === false && <p className="checkout-note">Modo demo. Prueba el pago sin realizar un cobro.</p>}
               {availabilityError && <p role="status" className="checkout-error">{availabilityError}</p>}
             </>
           )}
@@ -248,14 +259,29 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
       </div>
       <dialog ref={dialogRef} className="checkout-dialog" aria-labelledby="checkout-dialog-title" onCancel={(event) => { if (busy) event.preventDefault(); }}>
         <div className="checkout-dialog-header">
-          <h2 id="checkout-dialog-title">{method === "yape" ? "Pagar con Yape" : "Pagar con tarjeta"}</h2>
+          <h2 id="checkout-dialog-title">
+            {demoApproved ? "Pago simulado aprobado" : method === "yape" ? "Pagar con Yape" : "Pagar con tarjeta"}
+          </h2>
           <button type="button" aria-label="Cerrar pago" disabled={busy} onClick={() => dialogRef.current?.close()}>×</button>
         </div>
         <div className="checkout-dialog-body">
           <div className="checkout-total"><span>Total de productos</span><strong>{formatPrice(cart.cartTotal)}</strong></div>
-          {available === false ? (
+          {demoApproved ? (
             <>
-              <p>Vista de prueba. Usa esta pantalla para revisar el flujo.</p>
+              <div className="checkout-demo-success" role="status">
+                <span aria-hidden="true">✓</span>
+                <div>
+                  <strong>{paymentMethods.find((option) => option.id === method)?.name} · Demo</strong>
+                  <p>La simulación terminó. No se hizo ningún cargo ni se creó un pedido.</p>
+                </div>
+              </div>
+              <button type="button" className="primary-button" ref={demoDoneRef} onClick={() => dialogRef.current?.close()}>
+                Probar otro medio
+              </button>
+            </>
+          ) : available === false ? (
+            <>
+              <p>Modo demo. Los campos muestran datos de ejemplo.</p>
               <div className="checkout-fields checkout-preview-fields" aria-label="Campos de ejemplo">
                 {method === "yape" ? (
                   <><label>Número de celular<input disabled placeholder="999 000 000" /></label>
@@ -267,7 +293,9 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
                     <label className="checkout-wide">Titular de la tarjeta<input disabled placeholder="Nombre y apellido" /></label></>
                 )}
               </div>
-              <button type="button" className="primary-button" onClick={() => dialogRef.current?.close()}>Volver a medios de pago</button>
+              <button type="button" className="primary-button" onClick={() => setDemoApproved(true)}>
+                Simular pago de {formatPrice(cart.cartTotal)}
+              </button>
             </>
           ) : (
             <>

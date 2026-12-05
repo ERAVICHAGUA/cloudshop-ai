@@ -1617,6 +1617,27 @@
   opacity: 1;
 }
 
+.checkout-demo-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #cce7d5;
+  border-radius: 12px;
+  background: #f1fbf4;
+}
+
+.checkout-demo-success > span {
+  display: grid;
+  flex: 0 0 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ddf3e4;
+  color: var(--color-success);
+  font-weight: 800;
+}
+
 .footer-payment {
   display: grid;
   gap: 8px;
