@@ -10,9 +10,9 @@ function readStoredCart() {
   }
 }
 
-export function useCart() {
+export function useCart(openOnLoad = false) {
   const [cart, setCart] = useState(readStoredCart);
-  const [showCart, setShowCart] = useState(false);
+  const [showCart, setShowCart] = useState(openOnLoad);
 
   useEffect(() => {
     localStorage.setItem("cloudshop-cart", JSON.stringify(cart));
@@ -36,6 +36,13 @@ export function useCart() {
 
   function removeFromCart(id) {
     setCart((current) => current.filter((item) => item.id !== id));
+  }
+
+  function removePurchasedItems(items) {
+    const quantities = new Map(items.map(({ product_id, quantity }) => [product_id, quantity]));
+    setCart((current) => current
+      .map((item) => ({ ...item, quantity: item.quantity - (quantities.get(item.id) ?? 0) }))
+      .filter((item) => item.quantity > 0));
   }
 
   function updateQuantity(id, change) {
@@ -71,5 +78,6 @@ export function useCart() {
     addToCart,
     removeFromCart,
     updateQuantity,
+    removePurchasedItems,
   };
 }

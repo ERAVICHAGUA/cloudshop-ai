@@ -23,9 +23,22 @@ function App() {
   const [priceFilter, setPriceFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("Todas");
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [checkoutOrder, setCheckoutOrder] = useState(() => new URLSearchParams(window.location.search).get("checkout_order"));
 
-  const cart = useCart();
+  const cart = useCart(Boolean(checkoutOrder));
   const auth = useAuth();
+
+  function dismissCheckoutOrder() {
+    if (!checkoutOrder) return;
+    const url = new URL(window.location.href);
+    for (const key of [
+      "checkout_order", "collection_id", "collection_status", "payment_id", "status",
+      "external_reference", "payment_type", "merchant_order_id", "preference_id", "site_id",
+      "processing_mode", "merchant_account_id",
+    ]) url.searchParams.delete(key);
+    window.history.replaceState(null, "", url);
+    setCheckoutOrder(null);
+  }
 
   useEffect(() => {
     async function loadProducts() {
@@ -133,6 +146,14 @@ function App() {
           cart={cart.cart}
           cartCount={cart.cartCount}
           cartTotal={cart.cartTotal}
+          auth={auth}
+          orderId={checkoutOrder}
+          onDismissOrder={dismissCheckoutOrder}
+          onCompleteOrder={(items) => {
+            cart.removePurchasedItems(items);
+            dismissCheckoutOrder();
+            getProducts().then(setProducts).catch(() => {});
+          }}
           onClose={() => cart.setShowCart(false)}
           onUpdateQuantity={cart.updateQuantity}
           onRemove={cart.removeFromCart}

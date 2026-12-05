@@ -1,6 +1,36 @@
 
 const API_URL = "";
 
+export async function getCheckoutAvailability() {
+  const response = await fetch(`${API_URL}/api/checkout/availability`);
+  if (!response.ok) throw new Error("No pudimos verificar la disponibilidad del pago.");
+  return response.json();
+}
+
+export async function createCheckout(token, requestId, items) {
+  return checkoutRequest("/api/checkout/", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ request_id: requestId, items }),
+  });
+}
+
+export async function getCheckoutStatus(token, orderId, signal) {
+  return checkoutRequest(`/api/checkout/orders/${encodeURIComponent(orderId)}`, token, { signal });
+}
+
+async function checkoutRequest(path, token, options) {
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: { ...options.headers, Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(typeof data.detail === "string" ? data.detail : "No pudimos consultar el pago.");
+  }
+  return data;
+}
+
 // Obtener los productos del catálogo
 export async function getProducts() {
   const response = await fetch(`${API_URL}/api/products/`);

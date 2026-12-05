@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.database.database import Base, DATABASE_URL
+from app.models.checkout import CheckoutOrder  # noqa: F401
 from app.models.product import Product  # noqa: F401
 from app.models.user import User  # noqa: F401
 
