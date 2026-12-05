@@ -1,6 +1,6 @@
 import { formatPrice } from "../utils/format";
 
-function ProductCard({ product, image, cartQuantity, onViewDetails, onAddToCart }) {
+function ProductCard({ product, image, category, cartQuantity, onViewDetails, onAddToCart }) {
   const available = Number(product.stock) > 0;
   const maxReached = available && cartQuantity >= Number(product.stock);
 
@@ -30,7 +30,7 @@ function ProductCard({ product, image, cartQuantity, onViewDetails, onAddToCart 
       </button>
 
       <div className="product-details">
-        <span className="product-category">Tecnología</span>
+        <span className="product-category">{category ?? "Tecnología"}</span>
         <h3>{product.name}</h3>
         <p className="product-description">
           {product.description || "Producto tecnológico"}

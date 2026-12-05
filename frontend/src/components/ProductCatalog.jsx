@@ -11,6 +11,7 @@ function ProductCatalog({
   categoryFilter,
   setCategoryFilter,
   categories,
+  productCategories,
   cart,
   imageMap,
   onViewDetails,
@@ -106,6 +107,7 @@ function ProductCatalog({
                 key={product.id}
                 product={product}
                 image={imageMap[product.name]}
+                category={productCategories[product.name]}
                 cartQuantity={inCart?.quantity ?? 0}
                 onViewDetails={onViewDetails}
                 onAddToCart={onAddToCart}

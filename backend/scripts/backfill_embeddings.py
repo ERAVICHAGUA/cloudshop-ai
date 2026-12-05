@@ -3,6 +3,8 @@
 Run inside the backend container/venv after the pgvector migration:
     python -m scripts.backfill_embeddings
 """
+import argparse
+import math
 import time
 
 from app.database.database import SessionLocal
@@ -13,7 +15,7 @@ from app.services.embeddings import embed_text, product_embedding_text
 EMBEDDING_DELAY_SECONDS = 1.5
 
 
-def main() -> None:
+def main(delay_seconds: float = EMBEDDING_DELAY_SECONDS) -> None:
     db = SessionLocal()
 
     try:
@@ -21,7 +23,7 @@ def main() -> None:
 
         for index, product in enumerate(products):
             if index > 0:
-                time.sleep(EMBEDDING_DELAY_SECONDS)
+                time.sleep(delay_seconds)
             product.embedding = embed_text(
                 product_embedding_text(product.name, product.description)
             )
@@ -34,4 +36,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--delay", type=float, default=EMBEDDING_DELAY_SECONDS,
+                        help="Seconds to wait between requests (minimum 1.5)")
+    args = parser.parse_args()
+    if not math.isfinite(args.delay) or args.delay < EMBEDDING_DELAY_SECONDS:
+        parser.error("--delay must be at least 1.5 seconds")
+    main(args.delay)

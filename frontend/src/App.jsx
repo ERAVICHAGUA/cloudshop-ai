@@ -155,6 +155,7 @@ function App() {
           categoryFilter={categoryFilter}
           setCategoryFilter={setCategoryFilter}
           categories={categoryList}
+          productCategories={productCategories}
           cart={cart.cart}
           imageMap={productImages}
           onViewDetails={setSelectedProduct}

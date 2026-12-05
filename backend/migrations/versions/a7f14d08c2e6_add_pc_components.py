@@ -1,0 +1,147 @@
+"""Add PC components and networking to the demo catalog."""
+
+from alembic import op
+import sqlalchemy as sa
+
+
+revision = "a7f14d08c2e6"
+down_revision = "8c9314a2d7bc"
+branch_labels = None
+depends_on = None
+
+PRODUCTS = (
+    ("RAM DDR4 8 GB 3200 MHz",
+     "Módulo DIMM de 8 GB para equipos de escritorio con ranura DDR4.", 79.90, 32),
+    ("RAM DDR4 16 GB 3200 MHz",
+     "Módulo DIMM de 16 GB para ampliar la memoria de un PC de escritorio DDR4.", 139.90, 28),
+    ("Kit RAM DDR4 32 GB 3600 MHz",
+     "Dos módulos DIMM de 16 GB con disipador para equipos de escritorio DDR4.", 289.90, 18),
+    ("RAM DDR4 SO-DIMM 16 GB",
+     "Módulo compacto de 16 GB para laptops compatibles con DDR4 SO-DIMM.", 149.90, 24),
+    ("RAM DDR5 16 GB 5600 MT/s",
+     "Módulo DIMM para equipos de escritorio con placa base DDR5.", 199.90, 22),
+    ("Kit RAM DDR5 32 GB 6000 MT/s",
+     "Kit de dos módulos de 16 GB con disipadores, para equipos compatibles con DDR5.", 379.90, 16),
+    ("Kit RAM DDR5 RGB 64 GB",
+     "Dos módulos de 32 GB con iluminación RGB para estaciones de trabajo DDR5.", 729.90, 9),
+    ("RAM DDR5 SO-DIMM 32 GB",
+     "Módulo de 32 GB para ampliar laptops con ranuras DDR5 SO-DIMM.", 339.90, 11),
+    ("Tarjeta gráfica GeForce RTX 4060 8 GB",
+     "Tarjeta gráfica PCIe con 8 GB de memoria dedicada, para juegos en Full HD y creación de contenido.", 1399.90, 11),
+    ("Tarjeta gráfica GeForce RTX 4060 Ti 16 GB",
+     "Tarjeta gráfica dedicada con 16 GB de memoria, para juegos y aplicaciones creativas.", 1999.90, 8),
+    ("Tarjeta gráfica GeForce RTX 4070 SUPER 12 GB",
+     "Tarjeta gráfica dedicada de 12 GB orientada a juegos en 1440p y renderizado.", 2799.90, 6),
+    ("Tarjeta gráfica GeForce RTX 5070 12 GB",
+     "Tarjeta gráfica PCIe dedicada con 12 GB de memoria para juegos y creación de contenido.", 3299.90, 6),
+    ("Tarjeta gráfica Radeon RX 7600 8 GB",
+     "Tarjeta gráfica dedicada con 8 GB de memoria para juegos en Full HD.", 1099.90, 12),
+    ("Tarjeta gráfica Radeon RX 7700 XT 12 GB",
+     "Tarjeta gráfica dedicada con 12 GB de memoria para juegos en resolución QHD.", 1799.90, 8),
+    ("Tarjeta gráfica Radeon RX 7800 XT 16 GB",
+     "Tarjeta gráfica PCIe con 16 GB de memoria dedicada para juegos y edición en QHD.", 2299.90, 7),
+    ("Tarjeta gráfica Intel Arc B580 12 GB",
+     "Tarjeta gráfica dedicada con 12 GB de memoria para videojuegos y aplicaciones multimedia.", 1249.90, 9),
+    ("Procesador AMD Ryzen 5 5600",
+     "CPU de escritorio para placas compatibles con socket AM4.", 499.90, 20),
+    ("Procesador AMD Ryzen 7 5700X",
+     "CPU de escritorio para plataformas AMD con socket AM4 y refrigeración compatible.", 679.90, 15),
+    ("Procesador AMD Ryzen 5 7600",
+     "CPU de escritorio para placas con socket AM5 y memoria DDR5.", 809.90, 17),
+    ("Procesador AMD Ryzen 7 7700",
+     "CPU de escritorio para plataformas AMD AM5, juegos y multitarea.", 1099.90, 11),
+    ("Procesador Intel Core i3-12100F",
+     "CPU de escritorio para socket LGA1700 que requiere una tarjeta gráfica dedicada.", 349.90, 18),
+    ("Procesador Intel Core i5-12400F",
+     "CPU de escritorio para socket LGA1700, para equipos con tarjeta gráfica dedicada.", 489.90, 20),
+    ("Procesador Intel Core i5-14400",
+     "CPU de escritorio para plataformas LGA1700; consulta la compatibilidad de BIOS de la placa.", 849.90, 13),
+    ("Procesador Intel Core i7-14700K",
+     "CPU de escritorio para socket LGA1700, para multitarea y aplicaciones exigentes.", 1699.90, 7),
+    ("Placa base A520 micro-ATX AM4",
+     "Placa base compacta para equipos AMD AM4 con memoria DDR4.", 259.90, 19),
+    ("Placa base B550 micro-ATX AM4",
+     "Placa base para procesadores AM4 con memoria DDR4 y ranura M.2.", 369.90, 17),
+    ("Placa base B650 ATX AM5",
+     "Placa base ATX para procesadores AMD AM5 y módulos DDR5.", 729.90, 13),
+    ("Placa base B650 Wi-Fi micro-ATX",
+     "Placa base compacta para AMD AM5 con conectividad inalámbrica.", 689.90, 9),
+    ("Placa base H610 micro-ATX DDR4",
+     "Placa base LGA1700 para equipos compactos con memoria DDR4.", 299.90, 15),
+    ("Placa base B760 ATX DDR5",
+     "Placa base ATX para plataformas Intel LGA1700 con memoria DDR5.", 619.90, 10),
+    ("Fuente ATX 450 W",
+     "Fuente de alimentación para equipos de oficina y configuraciones de consumo moderado.", 129.90, 18),
+    ("Fuente ATX 550 W 80 PLUS Bronze",
+     "Fuente de alimentación de 550 W para equipos de escritorio ATX.", 199.90, 17),
+    ("Fuente ATX 650 W 80 PLUS Bronze",
+     "Fuente de alimentación de 650 W para un PC de escritorio.", 249.90, 15),
+    ("Fuente modular 750 W 80 PLUS Gold",
+     "Fuente de alimentación de 750 W con cableado modular.", 419.90, 11),
+    ("Fuente modular 850 W 80 PLUS Gold",
+     "Fuente de alimentación de 850 W con conectores desmontables para facilitar el montaje.", 499.90, 10),
+    ("Disipador CPU torre 120 mm",
+     "Disipador de aire tipo torre con ventilador PWM de 120 mm para procesadores de escritorio.", 109.90, 22),
+    ("Disipador CPU doble torre",
+     "Disipador de doble torre para equipos con espacio suficiente en el gabinete.", 179.90, 14),
+    ("Refrigeración líquida AIO 240 mm",
+     "Sistema cerrado de refrigeración líquida para CPU con radiador de 240 mm.", 279.90, 12),
+    ("Refrigeración líquida AIO 360 mm",
+     "Sistema cerrado con radiador de 360 mm para gabinetes que admitan ese tamaño.", 399.90, 9),
+    ("Pack de ventiladores ARGB 120 mm",
+     "Tres ventiladores de 120 mm con iluminación ARGB para el gabinete.", 99.90, 26),
+    ("SSD NVMe 500 GB PCIe 3.0",
+     "Unidad M.2 de 500 GB para equipos compatibles con PCIe 3.0 NVMe.", 139.90, 26),
+    ("SSD NVMe 1 TB PCIe 4.0",
+     "Unidad M.2 de 1 TB para ampliar el almacenamiento de un equipo compatible con NVMe.", 239.90, 21),
+    ("SSD NVMe 4 TB PCIe 4.0",
+     "Unidad M.2 de 4 TB para bibliotecas de juegos y archivos de trabajo.", 949.90, 8),
+    ("SSD externo USB-C 1 TB",
+     "Unidad externa de 1 TB para trasladar archivos y hacer copias de seguridad.", 309.90, 14),
+    ("Disco duro interno 4 TB SATA",
+     "Disco de 3.5 pulgadas para almacenar archivos y respaldos en una PC de escritorio.", 349.90, 12),
+    ("Router Wi-Fi 6 AX1800",
+     "Router de doble banda para conectar varios dispositivos en una red doméstica.", 189.90, 18),
+    ("Sistema Mesh Wi-Fi 6 de 2 nodos",
+     "Par de nodos para extender la cobertura Wi-Fi en distintas habitaciones.", 429.90, 11),
+    ("Adaptador USB Wi-Fi de doble banda",
+     "Adaptador compacto para conectar un equipo a redes inalámbricas de 2.4 o 5 GHz.", 69.90, 32),
+    ("Tarjeta PCIe Wi-Fi 6 y Bluetooth",
+     "Adaptador interno PCIe para agregar conectividad inalámbrica y Bluetooth a una PC.", 119.90, 20),
+    ("Switch Gigabit de 8 puertos",
+     "Conmutador Ethernet de ocho puertos para ampliar una red cableada.", 109.90, 17),
+    ("Gabinete ATX frontal mesh",
+     "Gabinete de escritorio con panel frontal de malla y espacio para placas ATX.", 179.90, 15),
+    ("Gabinete micro-ATX compacto",
+     "Gabinete para PCs pequeños, con espacio para placas micro-ATX.", 139.90, 16),
+    ("Kit de herramientas para PC de 24 piezas",
+     "Juego de puntas y accesorios de precisión para montar o mantener equipos.", 59.90, 28),
+    ("Dock USB-C doble monitor",
+     "Estación USB-C para conectar pantallas, red y periféricos a equipos compatibles.", 229.90, 10),
+)
+
+
+def upgrade() -> None:
+    products = sa.table(
+        "products",
+        sa.column("name", sa.String),
+        sa.column("description", sa.String),
+        sa.column("price", sa.Float),
+        sa.column("stock", sa.Integer),
+    )
+    for name, description, price, stock in PRODUCTS:
+        values = sa.select(
+            sa.literal(name),
+            sa.literal(description),
+            sa.literal(price),
+            sa.literal(stock),
+        ).where(~sa.exists(sa.select(1).where(products.c.name == name)))
+        op.execute(products.insert().from_select(
+            ["name", "description", "price", "stock"],
+            values,
+        ))
+
+
+def downgrade() -> None:
+    # Orders can already reference the generated product IDs.
+    pass
