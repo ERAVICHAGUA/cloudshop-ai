@@ -61,6 +61,29 @@ export async function loginUser(email, password) {
   return data;
 }
 
+// Enviar un mensaje al asistente de compras (RAG)
+export async function sendChatMessage(message) {
+  const response = await fetch(`${API_URL}/api/chat/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ message }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "No se pudo contactar al asistente"
+    );
+  }
+
+  return data;
+}
+
 // Obtener el perfil del usuario autenticado
 export async function getCurrentUser(token) {
   const response = await fetch(`${API_URL}/api/auth/me`, {

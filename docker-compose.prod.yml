@@ -8,6 +8,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
     networks:
       - cloudshop-network
     restart: always
@@ -24,7 +25,7 @@ services:
     restart: always
 
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     container_name: cloudshop-postgres
     environment:
       POSTGRES_USER: cloudshop

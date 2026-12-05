@@ -9,6 +9,7 @@ import Benefits from "./components/Benefits";
 import ProductCatalog from "./components/ProductCatalog";
 import ProductModal from "./components/ProductModal";
 import CartPanel from "./components/CartPanel";
+import ChatWidget from "./components/ChatWidget";
 import AuthModal from "./components/AuthModal";
 import About from "./components/About";
 import Footer from "./components/Footer";
@@ -137,6 +138,8 @@ function App() {
           onRemove={cart.removeFromCart}
         />
       )}
+
+      <ChatWidget />
     </div>
   );
 }

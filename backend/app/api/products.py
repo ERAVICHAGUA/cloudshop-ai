@@ -6,6 +6,7 @@ from app.database.database import get_db
 from app.models.product import Product
 from app.models.user import User
 from app.schemas.product import ProductCreate, ProductResponse, ProductUpdate
+from app.services.embeddings import embed_text, product_embedding_text
 
 router = APIRouter(
     prefix="/api/products",
@@ -46,6 +47,9 @@ def create_product(
     current_user: User = Depends(get_current_admin_user),
 ):
     product = Product(**data.model_dump())
+    product.embedding = embed_text(
+        product_embedding_text(product.name, product.description)
+    )
 
     db.add(product)
     db.commit()
@@ -65,6 +69,10 @@ def update_product(
 
     for field, value in data.model_dump().items():
         setattr(product, field, value)
+
+    product.embedding = embed_text(
+        product_embedding_text(product.name, product.description)
+    )
 
     db.commit()
     db.refresh(product)

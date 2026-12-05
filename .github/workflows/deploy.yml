@@ -108,6 +108,17 @@ jobs:
           test "$JWT_SECRET_KEY" != "None"
           export JWT_SECRET_KEY
 
+          GOOGLE_API_KEY=$(aws ssm get-parameter \
+            --name /cloudshop/dev/google_api_key \
+            --with-decryption \
+            --region "$REGION" \
+            --query Parameter.Value \
+            --output text)
+
+          test -n "$GOOGLE_API_KEY"
+          test "$GOOGLE_API_KEY" != "None"
+          export GOOGLE_API_KEY
+
           echo "Checking existing PostgreSQL"
 
           test "$(docker inspect -f '{{.State.Running}}' cloudshop-postgres)" = "true"

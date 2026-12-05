@@ -8,3 +8,6 @@
     pwdlib[argon2]
     email-validator
     PyJWT
+    pgvector
+    langchain-google-genai
+    langgraph
