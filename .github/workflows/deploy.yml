@@ -149,6 +149,12 @@ jobs:
             --output text 2>/dev/null) || MERCADO_PAGO_TEST_MODE="true"
           export MERCADO_PAGO_TEST_MODE
 
+          GRAFANA_SMTP_USER=$(aws ssm get-parameter             --name /cloudshop/dev/grafana_smtp_user             --region "$REGION"             --query Parameter.Value             --output text 2>/dev/null) || GRAFANA_SMTP_USER=""
+          export GRAFANA_SMTP_USER
+
+          GRAFANA_SMTP_PASSWORD=$(aws ssm get-parameter             --name /cloudshop/dev/grafana_smtp_password             --with-decryption             --region "$REGION"             --query Parameter.Value             --output text 2>/dev/null) || GRAFANA_SMTP_PASSWORD=""
+          export GRAFANA_SMTP_PASSWORD
+
           echo "Checking existing PostgreSQL"
 
           test "$(docker inspect -f '{{.State.Running}}' cloudshop-postgres)" = "true"
@@ -239,6 +245,33 @@ jobs:
           echo "Verifying PostgreSQL remains running"
 
           test "$(docker inspect -f '{{.State.Running}}' cloudshop-postgres)" = "true"
+
+          # Grafana solo se recrea cuando existen las credenciales de correo.
+          if [ -n "$GRAFANA_SMTP_USER" ] && [ -n "$GRAFANA_SMTP_PASSWORD" ]; then
+            echo "Updating Grafana with email alerts"
+            export GRAFANA_SMTP_ENABLED=true
+
+            docker volume inspect ec2-user_grafana_data >/dev/null
+            docker compose -p "$PROJECT" -f docker-compose.prod.yml pull grafana
+
+            # El contenedor anterior es de otro proyecto Compose; el volumen se conserva.
+            docker rm -f cloudshop-grafana >/dev/null 2>&1 || true
+            docker compose -p "$PROJECT" -f docker-compose.prod.yml               up -d --no-deps --pull never grafana
+
+            GRAFANA_OK=0
+
+            for i in $(seq 1 30); do
+              if curl -fsS --max-time 5                 http://127.0.0.1:3000/api/health >/dev/null; then
+                GRAFANA_OK=1
+                break
+              fi
+              sleep 5
+            done
+
+            test "$GRAFANA_OK" -eq 1
+          else
+            echo "Grafana email not configured; leaving Grafana unchanged"
+          fi
 
           echo "Deployment status"
 

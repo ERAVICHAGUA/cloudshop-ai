@@ -56,10 +56,20 @@ services:
     restart: always
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.2.3
     container_name: cloudshop-grafana
     ports:
       - "3000:3000"
+    environment:
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://52.45.228.69:3000}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SMTP_ENABLED: ${GRAFANA_SMTP_ENABLED:-false}
+      GF_SMTP_HOST: smtp.gmail.com:587
+      GF_SMTP_USER: ${GRAFANA_SMTP_USER:-}
+      GF_SMTP_PASSWORD: ${GRAFANA_SMTP_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${GRAFANA_SMTP_USER:-admin@grafana.localhost}
+      GF_SMTP_FROM_NAME: CloudShop Grafana
+      GF_SMTP_STARTTLS_POLICY: MandatoryStartTLS
     volumes:
       - grafana_data:/var/lib/grafana
     depends_on:
@@ -100,7 +110,10 @@ services:
 volumes:
   postgres_data:
   prometheus_data:
+  # Volumen que ya contiene los dashboards y alertas del servidor
   grafana_data:
+    name: ec2-user_grafana_data
+    external: true
   loki_data:
   alloy_data:
 
