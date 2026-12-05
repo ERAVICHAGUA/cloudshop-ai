@@ -1,11 +1,11 @@
 import { mobileDetails } from "./mobileDetails";
+import { wirelessDetails } from "./wirelessDetails";
 
 const catalogNotes = {
   "Laptop Lenovo IdeaPad": "Sirve para ofimática, clases en línea y navegación. Si vas a editar video, confirma primero qué procesador, memoria y gráficos trae la variante disponible.",
   "Mouse Logitech M185": "El receptor USB queda conectado al equipo y evita emparejar por Bluetooth. Resulta práctico para llevar en el bolso con una laptop.",
   "Teclado Redragon Kumara": "Su formato compacto deja más espacio para mover el mouse. Consulta la distribución y el tipo de interruptor si priorizas el ruido o la sensación al escribir.",
   "Monitor Samsung 24": "El tamaño de 24 pulgadas es adecuado para escritorios compactos. Verifica las entradas disponibles y la compatibilidad con tu soporte antes de montarlo.",
-  "Audifonos JBL Tune 520BT": "Úsalos para escuchar música, podcasts o clases sin dejar un cable conectado. Al comparar modelos, ten en cuenta que el ajuste sobre la oreja es distinto al de unos auriculares envolventes.",
   "SSD Kingston 1TB": "Este formato SATA de 2,5 pulgadas es una opción para reemplazar un disco compatible. En una PC de escritorio, comprueba que tengas un puerto SATA y un conector de alimentación libres.",
   "Webcam Logitech C920": "Puedes centrarla sobre el monitor para reuniones o clases. Una luz de frente suele mejorar la imagen más que tener una ventana brillante a la espalda.",
   "Mouse Pad XL": "Cubre la zona de trabajo del teclado y el mouse. Mide el escritorio con ambos colocados para comprobar que también quede libre el espacio del monitor.",
@@ -18,7 +18,6 @@ const catalogNotes = {
   "Mouse inalámbrico silencioso": "El clic silencioso ayuda en espacios compartidos. Revisa el tipo de conexión y si el tamaño te queda cómodo para sesiones largas.",
   "Teclado mecánico TKL RGB": "El formato TKL prescinde del teclado numérico y deja sitio para el mouse. Considera un modelo completo si escribes cifras durante gran parte del día.",
   "Webcam Full HD con micrófono": "Úsala para videollamadas desde un monitor o laptop. Para grabar voces en ambientes ruidosos, también puedes conectar un micrófono externo.",
-  "Audífonos Bluetooth con cancelación de ruido": "La cancelación activa está pensada para ruidos de fondo continuos como ventiladores. Permite escuchar a menor volumen en ciertos entornos, según el ajuste y el ruido.",
   "Parlante Bluetooth resistente a salpicaduras": "Es útil para reuniones en terrazas o paseos. Las salpicaduras y la inmersión exigen protecciones distintas, así que verifica el grado de resistencia antes de exponerlo al agua.",
   "SSD NVMe 2 TB": "El formato M.2 conviene para ampliar equipos compactos sin cables internos. Confirma que la ranura acepte NVMe y el tamaño 2280, porque algunas ranuras M.2 admiten solo SATA.",
   "SSD SATA 500 GB": "Puede reemplazar un disco mecánico en una laptop o PC con bahía SATA de 2,5 pulgadas. Si migras el sistema, haz una copia de seguridad antes de clonar la unidad.",
@@ -99,7 +98,7 @@ const storageSpecs = {
 };
 
 export function getProductDetails(name) {
-  return mobileDetails[name] ?? {
+  return wirelessDetails[name] ?? mobileDetails[name] ?? {
     tip: catalogNotes[name],
     specs: storageSpecs[name],
   };

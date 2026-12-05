@@ -12,7 +12,11 @@ export default function ProductPhoto({ image, name, eager = false }) {
         className="product-reference-image"
         src={image.src}
         alt={name}
-        style={{ left: `${image.column * -100}%`, top: `${image.row * -100}%` }}
+        style={{
+          "--product-sheet-scale": `${image.grid * 100}%`,
+          left: `${image.column * -100}%`,
+          top: `${image.row * -100}%`,
+        }}
         loading={loading}
       />
     </div>

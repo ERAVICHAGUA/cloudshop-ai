@@ -1,10 +1,22 @@
 const mobileSheet = "/products/seleccion-movil.jpg";
 
-function mobileImage(column, row) {
-  return { src: mobileSheet, column, row };
+function sheetImage(src, column, row, grid = 3) {
+  return { src, column, row, grid };
 }
 
-export const productImages = {
+function mobileImage(column, row) {
+  return sheetImage(mobileSheet, column, row);
+}
+
+function wirelessImage(column, row) {
+  return sheetImage("/products/seleccion-inalambrica.jpg", column, row);
+}
+
+function componentImage(column, row) {
+  return sheetImage("/products/componentes-catalogo.jpg", column, row, 4);
+}
+
+const specificImages = {
   "Laptop Lenovo IdeaPad": "/products/laptop-lenovo.jpg",
   "Mouse Logitech M185": "/products/mouse-logitech.jpg",
   "Teclado Redragon Kumara": "/products/teclado-redragon.jpg",
@@ -22,7 +34,7 @@ export const productImages = {
   "Mouse inalámbrico silencioso": "/products/mouse-logitech.jpg",
   "Teclado mecánico TKL RGB": "/products/teclado-redragon.jpg",
   "Webcam Full HD con micrófono": "/products/webcam-logitech.jpg",
-  "Audífonos Bluetooth con cancelación de ruido": "/products/audifonos-jbl.jpg",
+  "Audífonos Bluetooth con cancelación de ruido": wirelessImage(2, 2),
   "Parlante Bluetooth resistente a salpicaduras": "/products/parlante-sony.jpg",
   "SSD NVMe 2 TB": mobileImage(2, 2),
   "SSD SATA 500 GB": "/products/ssd-kingston.jpg",
@@ -40,14 +52,35 @@ export const productImages = {
   "Samsung Galaxy Tab A9+ Wi‑Fi 64 GB": mobileImage(1, 1),
   "Xiaomi Smart Band 9": mobileImage(2, 1),
   "Batería portátil USB-C 20 000 mAh": mobileImage(0, 2),
+  "Samsung Galaxy A36 5G 128 GB": wirelessImage(0, 0),
+  "Samsung Galaxy S24 FE 128 GB": wirelessImage(1, 0),
+  "Audífonos inalámbricos Samsung Galaxy Buds FE": wirelessImage(2, 0),
+  "Audífonos inalámbricos JBL Wave Buds 2": wirelessImage(0, 1),
+  "Audífonos inalámbricos JBL Tune 770NC": wirelessImage(1, 1),
+  "RAM DDR4 SO-DIMM 16 GB": componentImage(1, 0),
+  "RAM DDR5 SO-DIMM 32 GB": componentImage(1, 0),
+  "Fuente modular 750 W 80 PLUS Gold": componentImage(2, 1),
+  "Fuente modular 850 W 80 PLUS Gold": componentImage(2, 1),
+  "Refrigeración líquida AIO 240 mm": componentImage(0, 2),
+  "Refrigeración líquida AIO 360 mm": componentImage(0, 2),
+  "Pack de ventiladores ARGB 120 mm": componentImage(1, 2),
+  "Disco duro interno 4 TB SATA": componentImage(2, 2),
+  "Router Wi-Fi 6 AX1800": componentImage(3, 2),
+  "Sistema Mesh Wi-Fi 6 de 2 nodos": componentImage(0, 3),
+  "Adaptador USB Wi-Fi de doble banda": componentImage(1, 3),
+  "Tarjeta PCIe Wi-Fi 6 y Bluetooth": componentImage(2, 3),
+  "Switch Gigabit de 8 puertos": componentImage(3, 3),
+  "Gabinete ATX frontal mesh": wirelessImage(2, 1),
+  "Gabinete micro-ATX compacto": wirelessImage(0, 2),
+  "Kit de herramientas para PC de 24 piezas": wirelessImage(1, 2),
 };
 
 export const featuredProductNames = [
   "Apple iPhone 16 128 GB",
-  "Samsung Galaxy A55 5G 128 GB",
+  "Samsung Galaxy S24 FE 128 GB",
   "Apple iPad 11″ A16 Wi‑Fi 128 GB",
   "Xiaomi Smart Band 9",
-  "Monitor Samsung 24",
+  "Audífonos inalámbricos Samsung Galaxy Buds FE",
   "SSD externo USB-C 1 TB",
 ];
 
@@ -136,7 +169,28 @@ export const productCategories = {
   "Samsung Galaxy Tab A9+ Wi‑Fi 64 GB": "Tablets",
   "Xiaomi Smart Band 9": "Wearables",
   "Batería portátil USB-C 20 000 mAh": "Accesorios",
+  "Samsung Galaxy A36 5G 128 GB": "Celulares",
+  "Samsung Galaxy S24 FE 128 GB": "Celulares",
+  "Audífonos inalámbricos Samsung Galaxy Buds FE": "Audio",
+  "Audífonos inalámbricos JBL Wave Buds 2": "Audio",
+  "Audífonos inalámbricos JBL Tune 770NC": "Audio",
 };
+
+const componentCovers = {
+  "Memoria RAM": componentImage(0, 0),
+  "Tarjetas gráficas": componentImage(2, 0),
+  Procesadores: componentImage(3, 0),
+  "Placas base": componentImage(0, 1),
+  "Fuentes de poder": componentImage(1, 1),
+  Refrigeración: componentImage(3, 1),
+};
+
+export const productImages = Object.fromEntries(
+  Object.entries(productCategories).map(([name, category]) => [
+    name,
+    specificImages[name] ?? componentCovers[category],
+  ]),
+);
 
 export const categoryList = [
   "Todas",

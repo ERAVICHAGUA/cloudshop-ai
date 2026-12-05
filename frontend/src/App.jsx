@@ -4,6 +4,7 @@ import { useCart } from "./hooks/useCart";
 import { useAuth } from "./hooks/useAuth";
 import { productImages, productCategories, categoryList } from "./data/products";
 import { mobileDetails } from "./data/mobileDetails";
+import { wirelessDetails } from "./data/wirelessDetails";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Benefits from "./components/Benefits";
@@ -21,6 +22,12 @@ import Footer from "./components/Footer";
 import "./App.css";
 import "./Voltrenia.css";
 import "./Landing.css";
+
+const catalogPriority = new Set([...Object.keys(mobileDetails), ...Object.keys(wirelessDetails)]);
+
+function normalizeSearch(value) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+}
 
 function getCheckoutLocation() {
   const params = new URLSearchParams(window.location.search);
@@ -105,13 +112,13 @@ function App() {
   }, [isCatalog, path]);
 
   const filteredProducts = useMemo(() => {
+    const term = normalizeSearch(search);
     return products.filter((product) => {
-      const term = search.toLowerCase().trim();
       const price = Number(product.price);
 
       const matchesSearch =
-        product.name.toLowerCase().includes(term) ||
-        (product.description || "").toLowerCase().includes(term);
+        normalizeSearch(product.name).includes(term) ||
+        normalizeSearch(product.description ?? "").includes(term);
 
       let matchesPrice = true;
 
@@ -129,7 +136,7 @@ function App() {
 
       return matchesSearch && matchesPrice && matchesCategory;
     }).sort((left, right) =>
-      Number(Object.hasOwn(mobileDetails, right.name)) - Number(Object.hasOwn(mobileDetails, left.name)),
+      Number(catalogPriority.has(right.name)) - Number(catalogPriority.has(left.name)),
     );
   }, [products, search, priceFilter, categoryFilter]);
 
