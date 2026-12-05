@@ -142,19 +142,24 @@ jobs:
             -f docker-compose.prod.yml \
             config --quiet
 
-          echo "Downloading backend and frontend images"
+          echo "Downloading backend and frontend images sequentially"
 
           docker compose \
             -p "$PROJECT" \
             -f docker-compose.prod.yml \
-            pull backend frontend
+            pull backend
+
+          docker compose \
+            -p "$PROJECT" \
+            -f docker-compose.prod.yml \
+            pull frontend
 
           echo "Updating application containers only"
 
-          docker compose \
+          docker compose --parallel 1 \
             -p "$PROJECT" \
             -f docker-compose.prod.yml \
-            up -d --no-deps backend frontend
+            up -d --no-deps --pull never backend frontend
 
           echo "Verifying FastAPI"
 
