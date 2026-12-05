@@ -1,33 +1,25 @@
 import ProductCard from "./ProductCard";
-import { productCategories, productImages } from "../data/products";
+import ProductPhoto from "./ProductPhoto";
+import { featuredProductNames, productCategories, productImages } from "../data/products";
 import { formatPrice } from "../utils/format";
 
-const pickedNames = [
-  "Laptop Lenovo IdeaPad",
-  "Monitor Samsung 24",
-  "Teclado Redragon Kumara",
-  "SSD Kingston 1TB",
-  "Hub USB-C 6 en 1",
-  "Mouse Logitech M185",
-];
-
 export default function LandingHighlights({ products, cart, onViewDetails, onAddToCart }) {
-  const featured = products.find((product) => product.name === "Audifonos JBL Tune 520BT");
-  const picked = pickedNames.map((name) => products.find((product) => product.name === name)).filter(Boolean);
+  const featured = products.find((product) => product.name === "Apple iPhone 15 128 GB");
+  const picked = featuredProductNames.map((name) => products.find((product) => product.name === name)).filter(Boolean);
 
   return (
     <>
       {featured && (
         <section className="landing-feature" aria-labelledby="landing-feature-title">
           <div className="landing-feature-photo">
-            <img src={productImages[featured.name]} alt={featured.name} loading="lazy" />
+            <ProductPhoto image={productImages[featured.name]} name={featured.name} />
           </div>
           <div className="landing-feature-content">
-            <h2 id="landing-feature-title">JBL Tune 520BT</h2>
-            <p>Audífonos Bluetooth para escuchar música, estudiar o trabajar sin cables.</p>
+            <h2 id="landing-feature-title">{featured.name}</h2>
+            <p>{featured.description}</p>
             <strong>{formatPrice(featured.price)}</strong>
             <button type="button" className="primary-button" onClick={() => onViewDetails(featured)}>
-              Ver JBL Tune 520BT
+              Ver detalles del iPhone
             </button>
           </div>
         </section>

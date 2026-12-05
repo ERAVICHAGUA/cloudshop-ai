@@ -1,3 +1,9 @@
+const mobileSheet = "/products/seleccion-movil.jpg";
+
+function mobileImage(column, row) {
+  return { src: mobileSheet, column, row };
+}
+
 export const productImages = {
   "Laptop Lenovo IdeaPad": "/products/laptop-lenovo.jpg",
   "Mouse Logitech M185": "/products/mouse-logitech.jpg",
@@ -18,16 +24,32 @@ export const productImages = {
   "Webcam Full HD con micrófono": "/products/webcam-logitech.jpg",
   "Audífonos Bluetooth con cancelación de ruido": "/products/audifonos-jbl.jpg",
   "Parlante Bluetooth resistente a salpicaduras": "/products/parlante-sony.jpg",
-  "SSD NVMe 2 TB": "/products/ssd-kingston.jpg",
+  "SSD NVMe 2 TB": mobileImage(2, 2),
   "SSD SATA 500 GB": "/products/ssd-kingston.jpg",
   "Hub USB-C 8 en 1": "/products/hub-usbc.jpg",
   "Mouse pad XXL antideslizante": "/products/mousepad-xl.jpg",
-  "SSD NVMe 500 GB PCIe 3.0": "/products/ssd-kingston.jpg",
-  "SSD NVMe 1 TB PCIe 4.0": "/products/ssd-kingston.jpg",
-  "SSD NVMe 4 TB PCIe 4.0": "/products/ssd-kingston.jpg",
-  "SSD externo USB-C 1 TB": "/products/ssd-kingston.jpg",
+  "SSD NVMe 500 GB PCIe 3.0": mobileImage(2, 2),
+  "SSD NVMe 1 TB PCIe 4.0": mobileImage(2, 2),
+  "SSD NVMe 4 TB PCIe 4.0": mobileImage(2, 2),
+  "SSD externo USB-C 1 TB": mobileImage(1, 2),
   "Dock USB-C doble monitor": "/products/hub-usbc.jpg",
+  "Apple iPhone 15 128 GB": mobileImage(0, 0),
+  "Apple iPhone 16 128 GB": mobileImage(1, 0),
+  "Samsung Galaxy A55 5G 128 GB": mobileImage(2, 0),
+  "Apple iPad 11″ A16 Wi‑Fi 128 GB": mobileImage(0, 1),
+  "Samsung Galaxy Tab A9+ Wi‑Fi 64 GB": mobileImage(1, 1),
+  "Xiaomi Smart Band 9": mobileImage(2, 1),
+  "Batería portátil USB-C 20 000 mAh": mobileImage(0, 2),
 };
+
+export const featuredProductNames = [
+  "Apple iPhone 16 128 GB",
+  "Samsung Galaxy A55 5G 128 GB",
+  "Apple iPad 11″ A16 Wi‑Fi 128 GB",
+  "Xiaomi Smart Band 9",
+  "Monitor Samsung 24",
+  "SSD externo USB-C 1 TB",
+];
 
 export const productCategories = {
   "Laptop Lenovo IdeaPad": "Laptops",
@@ -107,10 +129,20 @@ export const productCategories = {
   "Gabinete micro-ATX compacto": "Accesorios",
   "Kit de herramientas para PC de 24 piezas": "Accesorios",
   "Dock USB-C doble monitor": "Accesorios",
+  "Apple iPhone 15 128 GB": "Celulares",
+  "Apple iPhone 16 128 GB": "Celulares",
+  "Samsung Galaxy A55 5G 128 GB": "Celulares",
+  "Apple iPad 11″ A16 Wi‑Fi 128 GB": "Tablets",
+  "Samsung Galaxy Tab A9+ Wi‑Fi 64 GB": "Tablets",
+  "Xiaomi Smart Band 9": "Wearables",
+  "Batería portátil USB-C 20 000 mAh": "Accesorios",
 };
 
 export const categoryList = [
   "Todas",
+  "Celulares",
+  "Tablets",
+  "Wearables",
   "Laptops",
   "Periféricos",
   "Monitores",

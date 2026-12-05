@@ -1,4 +1,5 @@
 import { formatPrice } from "../utils/format";
+import ProductPhoto from "./ProductPhoto";
 
 function ProductCard({ product, image, category, cartQuantity, onViewDetails, onAddToCart }) {
   const available = Number(product.stock) > 0;
@@ -7,16 +8,7 @@ function ProductCard({ product, image, category, cartQuantity, onViewDetails, on
   return (
     <article className="product-card">
       <div className="product-image">
-        {image ? (
-          <img
-            src={image}
-            alt={product.name}
-            className="product-photo"
-            loading="lazy"
-          />
-        ) : (
-          <span className="product-placeholder">⌘</span>
-        )}
+        <ProductPhoto image={image} name={product.name} />
       </div>
 
       <button

@@ -3,6 +3,7 @@ import { getProducts } from "./services/api";
 import { useCart } from "./hooks/useCart";
 import { useAuth } from "./hooks/useAuth";
 import { productImages, productCategories, categoryList } from "./data/products";
+import { mobileDetails } from "./data/mobileDetails";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Benefits from "./components/Benefits";
@@ -127,7 +128,9 @@ function App() {
         productCategories[product.name] === categoryFilter;
 
       return matchesSearch && matchesPrice && matchesCategory;
-    });
+    }).sort((left, right) =>
+      Number(Object.hasOwn(mobileDetails, right.name)) - Number(Object.hasOwn(mobileDetails, left.name)),
+    );
   }, [products, search, priceFilter, categoryFilter]);
 
   if (checkoutLocation.open) {

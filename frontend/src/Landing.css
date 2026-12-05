@@ -195,11 +195,16 @@
   background: #f8f6ff;
 }
 
-.landing-feature-photo img {
+.landing-feature-photo .product-photo {
   width: 100%;
   height: 100%;
   padding: 18px;
   object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.landing-feature-photo .product-reference-tile {
+  width: min(73%, 300px);
   mix-blend-mode: multiply;
 }
 

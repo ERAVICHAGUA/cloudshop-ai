@@ -7,8 +7,11 @@ const visualCategories = [
   { label: "Accesorios", product: "Hub USB-C 6 en 1", tone: "sand" },
 ];
 
-const componentCategories = ["Procesadores", "Tarjetas gráficas", "Memoria RAM", "Almacenamiento"];
+const popularCategories = ["Celulares", "Tablets", "Wearables", "Procesadores", "Tarjetas gráficas", "Memoria RAM", "Almacenamiento"];
 const descriptions = {
+  Celulares: "iPhone y Android con distintas opciones de cámara y pantalla.",
+  Tablets: "Pantallas portátiles para estudiar, leer y ver contenido.",
+  Wearables: "Pulseras para registrar actividad y consultar notificaciones.",
   Monitores: "Pantallas para estudio, trabajo y videojuegos.",
   Almacenamiento: "SSD internos, unidades portátiles y discos duros.",
   "Memoria RAM": "Módulos DDR4 y DDR5 para PC y laptops.",
@@ -59,7 +62,7 @@ export default function CategoryShowcase({ products, expanded = false }) {
       </div>
       {expanded ? (
         <section className="category-directory" aria-labelledby="directory-heading">
-          <h2 id="directory-heading">Componentes, pantallas y redes</h2>
+          <h2 id="directory-heading">Más categorías</h2>
           <div className="category-directory-grid">
             {remainingCategories.map((category) => (
               <a key={category} href={categoryUrl(category)}>
@@ -72,8 +75,8 @@ export default function CategoryShowcase({ products, expanded = false }) {
           </div>
         </section>
       ) : (
-        <div className="component-links" aria-label="Componentes de PC">
-          {componentCategories.map((category) => (
+        <div className="component-links" aria-label="Categorías populares">
+          {popularCategories.map((category) => (
             <a key={category} href={categoryUrl(category)}>{category} <span aria-hidden="true">↗</span></a>
           ))}
         </div>

@@ -643,7 +643,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 32px;
-  width: min(850px, 100%);
+  width: min(960px, 100%);
+  align-items: start;
   max-height: 90vh;
   overflow-y: auto;
   padding: 36px;
@@ -659,6 +660,41 @@
   background: transparent;
   font-size: 22px;
   cursor: pointer;
+  z-index: 1;
+}
+
+.product-modal-figure {
+  margin: 0;
+}
+
+.product-modal-figure figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  text-align: center;
+  color: #68758c;
+}
+
+.product-reference-tile {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  border-radius: 12px;
+}
+
+.product-reference-tile .product-reference-image {
+  position: absolute;
+  display: block;
+  width: 300%;
+  height: 300%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  object-fit: fill;
+}
+
+.product-image .product-reference-tile {
+  width: min(100%, 184px);
 }
 
 .product-modal-image {
@@ -682,7 +718,8 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
+  padding-top: 8px;
 }
 
 .product-modal-info h2 {
@@ -691,8 +728,43 @@
 }
 
 .product-modal-info p {
+  margin: 0;
   color: #68758c;
-  line-height: 1.7;
+  line-height: 1.55;
+}
+
+.product-detail-section h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.product-detail-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  width: 100%;
+  gap: 8px;
+  margin: 0;
+}
+
+.product-detail-specs div {
+  padding: 10px;
+  border-radius: 10px;
+  background: #f2edf9;
+  font-size: 13px;
+}
+
+.product-detail-specs dt {
+  color: #594875;
+}
+
+.product-detail-specs dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+.product-detail-source {
+  color: #6235b8;
+  font-size: 14px;
 }
 
 .product-modal-price {
@@ -718,6 +790,10 @@
 
   .product-modal-image img {
     max-height: 220px;
+  }
+
+  .product-modal-image .product-reference-tile {
+    width: min(100%, 220px);
   }
 }
 
