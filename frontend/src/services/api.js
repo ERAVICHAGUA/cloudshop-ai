@@ -7,11 +7,11 @@ export async function getCheckoutAvailability() {
   return response.json();
 }
 
-export async function createCheckout(token, requestId, items) {
+export async function createCheckout(token, requestId, items, delivery) {
   return checkoutRequest("/api/checkout/", token, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ request_id: requestId, items }),
+    body: JSON.stringify({ request_id: requestId, items, delivery }),
   });
 }
 

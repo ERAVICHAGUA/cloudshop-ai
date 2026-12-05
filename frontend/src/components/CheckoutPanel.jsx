@@ -12,12 +12,25 @@ const statusMessages = {
   paid_review: ["Pago recibido", "El pedido requiere una revisión de disponibilidad."],
 };
 
-export default function CheckoutPanel({ cart, total, auth, orderId, onBack, onComplete }) {
+const paymentMethods = [
+  { id: "credit", mark: "CC", name: "Tarjeta de crédito", details: "Visa, Mastercard y otras tarjetas habilitadas" },
+  { id: "debit", mark: "TD", name: "Tarjeta de débito", details: "Paga con tu tarjeta de débito" },
+  { id: "yape", mark: "Yape", name: "Yape", details: "Paga en soles desde tu billetera" },
+];
+
+const exampleDelivery = { address: "Av. Ejemplo 123", district: "Miraflores", city: "Lima" };
+
+export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete }) {
   const [available, setAvailable] = useState(null);
+  const [availabilityError, setAvailabilityError] = useState("");
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [refreshCount, setRefreshCount] = useState(0);
+  const [step, setStep] = useState(orderId ? 2 : 1);
+  const [method, setMethod] = useState("");
+  const [delivery, setDelivery] = useState({ address: "", district: "", city: "" });
+  const dialogRef = useRef(null);
   const requestId = useRef(null);
   const sending = useRef(false);
   const token = auth.authToken;
@@ -26,8 +39,8 @@ export default function CheckoutPanel({ cart, total, auth, orderId, onBack, onCo
     if (orderId) return;
     let active = true;
     getCheckoutAvailability()
-      .then(({ enabled }) => { if (active) setAvailable(enabled); })
-      .catch((err) => { if (active) { setAvailable(false); setError(err.message); } });
+      .then(({ enabled }) => { if (active) setAvailable(enabled && window.location.protocol === "https:"); })
+      .catch((err) => { if (active) { setAvailable(false); setAvailabilityError(err.message); } });
     return () => { active = false; };
   }, [orderId]);
 
@@ -52,6 +65,7 @@ export default function CheckoutPanel({ cart, total, auth, orderId, onBack, onCo
 
   async function pay() {
     if (!auth.currentUser) {
+      dialogRef.current?.close();
       auth.openAuth("login");
       return;
     }
@@ -61,8 +75,8 @@ export default function CheckoutPanel({ cart, total, auth, orderId, onBack, onCo
     setError("");
     try {
       requestId.current ??= crypto.randomUUID();
-      const items = cart.map(({ id, quantity }) => ({ product_id: id, quantity }));
-      const { checkout_url: url } = await createCheckout(token, requestId.current, items);
+      const items = cart.cart.map(({ id, quantity }) => ({ product_id: id, quantity }));
+      const { checkout_url: url } = await createCheckout(token, requestId.current, items, delivery);
       window.location.assign(url);
     } catch (err) {
       setError(err.message);
@@ -71,57 +85,213 @@ export default function CheckoutPanel({ cart, total, auth, orderId, onBack, onCo
     }
   }
 
-  if (orderId) {
-    const [title, description] = statusMessages[order?.status] ?? [
-      "Estado de tu pago",
-      token ? "Consultando tu pedido…" : "Inicia sesión para consultar tu pedido.",
-    ];
+  function updateDelivery(field, value) {
+    requestId.current = null;
+    setDelivery((current) => ({ ...current, [field]: value }));
+  }
+
+  function updateQuantity(id, change) {
+    requestId.current = null;
+    cart.updateQuantity(id, change);
+  }
+
+  function advanceDelivery(event) {
+    event.preventDefault();
+    const details = Object.fromEntries(Object.entries(delivery).map(([key, value]) => [key, value.trim()]));
+    if (!details.address || !details.district || !details.city) return;
+    setDelivery(details);
+    setStep(2);
+  }
+
+  const [statusTitle, statusDescription] = statusMessages[order?.status] ?? [
+    "Estado de tu pago",
+    token ? "Consultando tu pedido…" : "Inicia sesión para consultar tu pedido.",
+  ];
+
+  if (!orderId && cart.cart.length === 0) {
     return (
-      <section className="checkout-summary" aria-live="polite">
-        <h3>{title}</h3>
-        {(!error || order) && <p>{description}</p>}
-        {error && <p role="alert" className="checkout-error">{error}</p>}
-        {!token && <button className="primary-button" onClick={() => auth.openAuth("login")}>Iniciar sesión</button>}
-        {token && (order?.status === "pending" || error) && (
-          <button className="primary-button" onClick={() => { setError(""); setRefreshCount((count) => count + 1); }}>
-            Actualizar estado
-          </button>
-        )}
-        {order?.status === "paid" ? (
-          <button className="primary-button" onClick={() => onComplete(order.items)}>Finalizar compra</button>
-        ) : (
-          <button className="checkout-back" onClick={onBack}>Volver al carrito</button>
-        )}
-      </section>
+      <CheckoutLayout onExit={onExit}>
+        <section className="checkout-card checkout-empty">
+          <h1>Tu carrito está vacío</h1>
+          <p>Agrega un producto para continuar con tu compra.</p>
+          <button className="primary-button" onClick={onExit}>Ver catálogo</button>
+        </section>
+      </CheckoutLayout>
     );
   }
 
   return (
-    <section className="checkout-summary">
-      <h3>Resumen de compra</h3>
-      <ul className="checkout-items">
-        {cart.map((item) => (
-          <li key={item.id}>
-            <span>{item.quantity} × {item.name}</span>
-            <strong>{formatPrice(item.price * item.quantity)}</strong>
-          </li>
-        ))}
-      </ul>
-      <div className="checkout-total">
-        <span>Total estimado</span>
-        <strong>{formatPrice(total)}</strong>
+    <CheckoutLayout onExit={onExit}>
+      <div className="checkout-heading">
+        <h1>Finaliza tu compra</h1>
+        <ol className="checkout-steps" aria-label="Pasos de la compra">
+          {["Carrito", "Entrega", "Pago"].map((label, index) => (
+            <li key={label} className={index <= step ? "checkout-step-active" : ""}>
+              <button type="button" disabled={index > step || Boolean(orderId)}
+                aria-current={index === step ? "step" : undefined} onClick={() => setStep(index)}>
+                <span>{index + 1}</span>{label}
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
-      <div className="checkout-methods" aria-label="Medios de pago">
-        <span>Tarjeta de crédito o débito</span>
-        <span className="checkout-yape">Yape</span>
+      <div className="checkout-grid">
+        <div className="checkout-main">
+          {orderId ? (
+            <section className="checkout-card checkout-status" aria-live="polite">
+              <h2>{statusTitle}</h2>
+              {(!error || order) && <p>{statusDescription}</p>}
+              {error && <p role="alert" className="checkout-error">{error}</p>}
+              {!token && <button className="primary-button" onClick={() => auth.openAuth("login")}>Iniciar sesión</button>}
+              {token && (order?.status === "pending" || error) && (
+                <button className="primary-button" onClick={() => { setError(""); setRefreshCount((count) => count + 1); }}>
+                  Actualizar estado
+                </button>
+              )}
+              {order?.status === "paid"
+                ? <button className="primary-button" onClick={() => onComplete(order.items)}>Finalizar compra</button>
+                : <button className="checkout-back" onClick={onExit}>Volver a la tienda</button>}
+            </section>
+          ) : step === 0 ? (
+            <section className="checkout-card">
+              <h2>Tu carrito</h2>
+              <ul className="checkout-cart-list">
+                {cart.cart.map((item) => (
+                  <li key={item.id}>
+                    <div>
+                      <strong>{item.name}</strong>
+                      <p>{formatPrice(item.price)} por unidad</p>
+                    </div>
+                    <div className="quantity-controls">
+                      <button type="button" aria-label={`Quitar una unidad de ${item.name}`} onClick={() => updateQuantity(item.id, -1)}>−</button>
+                      <span>{item.quantity}</span>
+                      <button type="button" aria-label={`Agregar una unidad de ${item.name}`}
+                        disabled={item.quantity >= Number(item.stock)} onClick={() => updateQuantity(item.id, 1)}>+</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : step === 1 ? (
+            <section className="checkout-card">
+              <h2>Datos de entrega</h2>
+              <p>Ingresa el destino para el envío a domicilio.</p>
+              <form id="delivery-form" className="checkout-fields" onSubmit={advanceDelivery}>
+                <label>Dirección<input name="address" required maxLength={200} value={delivery.address}
+                  autoComplete="street-address" placeholder="Calle, número y departamento"
+                  onChange={(event) => updateDelivery("address", event.target.value)} /></label>
+                <label>Distrito<input name="district" required maxLength={80} value={delivery.district}
+                  autoComplete="address-level3" placeholder="Distrito de entrega"
+                  onChange={(event) => updateDelivery("district", event.target.value)} /></label>
+                <label>Ciudad<input name="city" required maxLength={80} value={delivery.city}
+                  autoComplete="address-level2" placeholder="Ciudad de entrega"
+                  onChange={(event) => updateDelivery("city", event.target.value)} /></label>
+                {available === false && (
+                  <button type="button" className="checkout-back" onClick={() => setDelivery(exampleDelivery)}>
+                    Usar dirección de ejemplo
+                  </button>
+                )}
+              </form>
+            </section>
+          ) : (
+            <>
+              <div className="checkout-delivery-strip">
+                <div><strong>Entrega a domicilio</strong><p>{delivery.address}, {delivery.district}, {delivery.city}</p></div>
+                <button className="checkout-back" onClick={() => setStep(1)}>Editar</button>
+              </div>
+              <section className="checkout-card">
+                <fieldset className="checkout-payment-options">
+                  <legend>Elige un medio de pago</legend>
+                  {paymentMethods.map((option) => (
+                    <label key={option.id} className={`checkout-method ${method === option.id ? "checkout-method-selected" : ""}`}>
+                      <input type="radio" name="payment-method" value={option.id}
+                        checked={method === option.id} onChange={() => setMethod(option.id)} />
+                      <span className="checkout-method-icon" aria-hidden="true">{option.mark}</span>
+                      <span><strong>{option.name}</strong><small>{option.details}</small></span>
+                    </label>
+                  ))}
+                </fieldset>
+              </section>
+            </>
+          )}
+        </div>
+        {!orderId && <aside className="checkout-card checkout-receipt">
+          <h2>Resumen de tu compra</h2>
+          {cart.cart.length > 0 && (
+            <>
+              <details className="checkout-breakdown" open>
+                <summary><span>Productos ({cart.cartCount})</span><strong>{formatPrice(cart.cartTotal)}</strong></summary>
+                <ul>
+                  {cart.cart.map((item) => (
+                    <li key={item.id}><span>{item.quantity} × {item.name}</span>
+                      <span>{formatPrice(Number(item.price) * item.quantity)}</span></li>
+                  ))}
+                </ul>
+              </details>
+              <div className="checkout-receipt-row"><span>Entrega</span><span>Por confirmar</span></div>
+              <div className="checkout-total"><span>Total de productos</span><strong>{formatPrice(cart.cartTotal)}</strong></div>
+            </>
+          )}
+          {!orderId && step === 0 && <button className="primary-button" onClick={() => setStep(1)}>Continuar a entrega</button>}
+          {!orderId && step === 1 && <button className="primary-button" type="submit" form="delivery-form">Continuar a pago</button>}
+          {!orderId && step === 2 && (
+            <>
+              <button className="primary-button" disabled={!method || available === null}
+                onClick={() => dialogRef.current?.showModal()}>
+                Continuar
+              </button>
+              {available === false && <p className="checkout-note">Vista de prueba. Los cobros están desactivados.</p>}
+              {availabilityError && <p role="status" className="checkout-error">{availabilityError}</p>}
+            </>
+          )}
+        </aside>}
       </div>
-      <p>Elige el medio de pago en Mercado Pago.</p>
-      {available === false && !error && <p>El pago en línea aún no está habilitado.</p>}
-      {error && <p role="alert" className="checkout-error">{error}</p>}
-      <button type="button" className="primary-button" disabled={available !== true || busy || auth.sessionLoading} onClick={pay}>
-        {busy ? "Abriendo Mercado Pago…" : auth.currentUser ? "Continuar a Mercado Pago" : "Iniciar sesión para pagar"}
-      </button>
-      <button className="checkout-back" disabled={busy} onClick={onBack}>Volver al carrito</button>
-    </section>
+      <dialog ref={dialogRef} className="checkout-dialog" aria-labelledby="checkout-dialog-title" onCancel={(event) => { if (busy) event.preventDefault(); }}>
+        <div className="checkout-dialog-header">
+          <h2 id="checkout-dialog-title">{method === "yape" ? "Pagar con Yape" : "Pagar con tarjeta"}</h2>
+          <button type="button" aria-label="Cerrar pago" disabled={busy} onClick={() => dialogRef.current?.close()}>×</button>
+        </div>
+        <div className="checkout-dialog-body">
+          <div className="checkout-total"><span>Total de productos</span><strong>{formatPrice(cart.cartTotal)}</strong></div>
+          {available === false ? (
+            <>
+              <p>Vista de prueba. Usa esta pantalla para revisar el flujo.</p>
+              <div className="checkout-fields checkout-preview-fields" aria-label="Campos de ejemplo">
+                {method === "yape" ? (
+                  <><label>Número de celular<input disabled placeholder="999 000 000" /></label>
+                    <label className="checkout-wide">Código de aprobación<input disabled placeholder="000 000" /></label></>
+                ) : (
+                  <><label className="checkout-wide">Número de tarjeta<input disabled placeholder="•••• •••• •••• ••••" /></label>
+                    <label>Vencimiento<input disabled placeholder="MM/AA" /></label>
+                    <label>CVV<input disabled placeholder="•••" /></label>
+                    <label className="checkout-wide">Titular de la tarjeta<input disabled placeholder="Nombre y apellido" /></label></>
+                )}
+              </div>
+              <button type="button" className="primary-button" onClick={() => dialogRef.current?.close()}>Volver a medios de pago</button>
+            </>
+          ) : (
+            <>
+              <p>Elige tu medio de pago y completa la operación en Mercado Pago.</p>
+              {error && <p role="alert" className="checkout-error">{error}</p>}
+              <button type="button" className="primary-button" disabled={available !== true || busy || auth.sessionLoading} onClick={pay}>
+                {busy ? "Abriendo Mercado Pago…" : auth.currentUser ? "Continuar a Mercado Pago" : "Iniciar sesión para pagar"}
+              </button>
+            </>
+          )}
+        </div>
+      </dialog>
+    </CheckoutLayout>
+  );
+}
+
+function CheckoutLayout({ onExit, children }) {
+  return (
+    <div className="checkout-page">
+      <header className="checkout-page-header">
+        <a className="brand" href="/"><span className="brand-icon">C</span>CloudShop <span className="brand-ai">AI</span></a>
+        <button type="button" className="checkout-back" onClick={onExit}>← Volver a la tienda</button>
+      </header>
+      <main className="checkout-content">{children}</main>
+    </div>
   );
 }

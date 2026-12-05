@@ -40,6 +40,9 @@ def start_checkout(
     db: Session = Depends(get_db),
 ):
     origin = mercado_pago.checkout_origin()
+    if data.delivery is None:
+        raise HTTPException(422, "Completa los datos de entrega.")
+    delivery = data.delivery.model_dump()
     quantities = Counter()
     for item in data.items:
         quantities[item.product_id] += item.quantity
@@ -50,7 +53,13 @@ def start_checkout(
     existing = db.query(CheckoutOrder).filter_by(user_id=user.id, request_id=data.request_id).first()
     if existing:
         previous = {item["product_id"]: item["quantity"] for item in existing.items}
-        if previous != quantities or existing.status != "pending" or existing.test_mode != test or existing.expires_at <= now:
+        if (
+            previous != quantities
+            or existing.delivery != delivery
+            or existing.status != "pending"
+            or existing.test_mode != test
+            or existing.expires_at <= now
+        ):
             raise HTTPException(409, "Esta sesión de pago ya fue utilizada.")
         return CheckoutSession(order_id=existing.id, checkout_url=existing.checkout_url)
 
@@ -90,6 +99,7 @@ def start_checkout(
         request_id=data.request_id,
         user_id=user.id,
         items=items,
+        delivery=delivery,
         total_cents=sum(item["unit_cents"] * item["quantity"] for item in items),
         checkout_url=url,
         status="pending",

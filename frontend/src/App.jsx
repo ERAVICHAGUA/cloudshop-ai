@@ -9,11 +9,18 @@ import Benefits from "./components/Benefits";
 import ProductCatalog from "./components/ProductCatalog";
 import ProductModal from "./components/ProductModal";
 import CartPanel from "./components/CartPanel";
+import CheckoutPanel from "./components/CheckoutPanel";
 import ChatWidget from "./components/ChatWidget";
 import AuthModal from "./components/AuthModal";
 import About from "./components/About";
 import Footer from "./components/Footer";
 import "./App.css";
+
+function getCheckoutLocation() {
+  const params = new URLSearchParams(window.location.search);
+  const orderId = params.get("checkout_order");
+  return { orderId, open: Boolean(orderId || params.has("checkout")) };
+}
 
 function App() {
   const [products, setProducts] = useState([]);
@@ -23,22 +30,39 @@ function App() {
   const [priceFilter, setPriceFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("Todas");
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [checkoutOrder, setCheckoutOrder] = useState(() => new URLSearchParams(window.location.search).get("checkout_order"));
+  const [checkoutLocation, setCheckoutLocation] = useState(getCheckoutLocation);
 
-  const cart = useCart(Boolean(checkoutOrder));
+  const cart = useCart();
   const auth = useAuth();
 
-  function dismissCheckoutOrder() {
-    if (!checkoutOrder) return;
+  function openCheckout() {
+    const url = new URL(window.location.href);
+    url.hash = "";
+    url.searchParams.set("checkout", "1");
+    window.history.pushState(null, "", url);
+    setCheckoutLocation(getCheckoutLocation());
+    cart.setShowCart(false);
+    window.scrollTo(0, 0);
+  }
+
+  function closeCheckout() {
     const url = new URL(window.location.href);
     for (const key of [
-      "checkout_order", "collection_id", "collection_status", "payment_id", "status",
+      "checkout", "checkout_order", "collection_id", "collection_status", "payment_id", "status",
       "external_reference", "payment_type", "merchant_order_id", "preference_id", "site_id",
       "processing_mode", "merchant_account_id",
     ]) url.searchParams.delete(key);
     window.history.replaceState(null, "", url);
-    setCheckoutOrder(null);
+    setCheckoutLocation(getCheckoutLocation());
   }
+
+  useEffect(() => {
+    function syncLocation() {
+      setCheckoutLocation(getCheckoutLocation());
+    }
+    window.addEventListener("popstate", syncLocation);
+    return () => window.removeEventListener("popstate", syncLocation);
+  }, []);
 
   useEffect(() => {
     async function loadProducts() {
@@ -81,6 +105,25 @@ function App() {
       return matchesSearch && matchesPrice && matchesCategory;
     });
   }, [products, search, priceFilter, categoryFilter]);
+
+  if (checkoutLocation.open) {
+    return (
+      <div className="store">
+        <CheckoutPanel
+          cart={cart}
+          auth={auth}
+          orderId={checkoutLocation.orderId}
+          onExit={closeCheckout}
+          onComplete={(items) => {
+            cart.removePurchasedItems(items);
+            closeCheckout();
+            getProducts().then(setProducts).catch(() => {});
+          }}
+        />
+        {auth.showAuth && <AuthModal auth={auth} />}
+      </div>
+    );
+  }
 
   return (
     <div className="store">
@@ -146,14 +189,7 @@ function App() {
           cart={cart.cart}
           cartCount={cart.cartCount}
           cartTotal={cart.cartTotal}
-          auth={auth}
-          orderId={checkoutOrder}
-          onDismissOrder={dismissCheckoutOrder}
-          onCompleteOrder={(items) => {
-            cart.removePurchasedItems(items);
-            dismissCheckoutOrder();
-            getProducts().then(setProducts).catch(() => {});
-          }}
+          onCheckout={openCheckout}
           onClose={() => cart.setShowCart(false)}
           onUpdateQuantity={cart.updateQuantity}
           onRemove={cart.removeFromCart}

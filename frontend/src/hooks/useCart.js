@@ -10,9 +10,9 @@ function readStoredCart() {
   }
 }
 
-export function useCart(openOnLoad = false) {
+export function useCart() {
   const [cart, setCart] = useState(readStoredCart);
-  const [showCart, setShowCart] = useState(openOnLoad);
+  const [showCart, setShowCart] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("cloudshop-cart", JSON.stringify(cart));

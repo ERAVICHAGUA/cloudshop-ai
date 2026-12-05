@@ -11,6 +11,7 @@ class CheckoutOrder(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     request_id = Column(Uuid, nullable=False)
     items = Column(JSON, nullable=False)
+    delivery = Column(JSON)
     total_cents = Column(Integer, nullable=False)
     test_mode = Column(Boolean, nullable=False)
     expires_at = Column(Integer, nullable=False, index=True)

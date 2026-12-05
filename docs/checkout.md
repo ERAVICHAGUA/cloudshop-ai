@@ -1,6 +1,6 @@
 # Checkout de CloudShop
 
-El carrito usa Mercado Pago Checkout Pro para pagos en soles. El comprador inicia sesión, revisa el resumen en CloudShop y elige tarjeta o Yape en la página de Mercado Pago, según los medios disponibles para su cuenta e importe.
+El carrito usa Mercado Pago Checkout Pro para pagos en soles. El comprador completa la entrega, revisa el resumen en CloudShop y elige tarjeta o Yape en la página de Mercado Pago, según los medios disponibles para su cuenta e importe. Cuando la pasarela está deshabilitada, el flujo permite revisar ambos formularios con campos de pago de ejemplo.
 
 ## Configuración de prueba
 
