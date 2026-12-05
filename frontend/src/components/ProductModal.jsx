@@ -1,4 +1,5 @@
 import { formatPrice } from "../utils/format";
+import ProductImage from "./ProductImage";
 
 function ProductModal({ product, image, cartQuantity, onClose, onAddToCart }) {
   const outOfStock = Number(product.stock) <= 0;
@@ -23,11 +24,7 @@ function ProductModal({ product, image, cartQuantity, onClose, onAddToCart }) {
         </button>
 
         <div className="product-modal-image">
-          {image ? (
-            <img src={image} alt={product.name} />
-          ) : (
-            <span className="product-placeholder">⌘</span>
-          )}
+          <ProductImage image={image} name={product.name} showCredit />
         </div>
 
         <div className="product-modal-info">
