@@ -92,13 +92,13 @@ export async function loginUser(email, password) {
 }
 
 // Enviar un mensaje al asistente de compras (RAG)
-export async function sendChatMessage(message) {
+export async function sendChatMessage(message, history = []) {
   const response = await fetch(`${API_URL}/api/chat/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, history }),
   });
 
   const data = await response.json();

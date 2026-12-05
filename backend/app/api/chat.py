@@ -13,6 +13,6 @@ router = APIRouter(
 
 @router.post("/", response_model=ChatResponse)
 def chat(data: ChatRequest, db: Session = Depends(get_db)):
-    result = run_chat(db, data.message)
+    result = run_chat(db, data.message, data.history)
 
     return ChatResponse(answer=result["answer"], products=result["products"], add_to_cart=result["add_to_cart"])

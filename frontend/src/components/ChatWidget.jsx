@@ -34,12 +34,18 @@ function ChatWidget({ open, onToggle, products = [], onAddToCart, onOpenCart }) 
     const text = input.trim();
     if (!text || sending) return;
 
+    // Capturar historial ANTES de agregar el mensaje actual
+    // Solo mandamos turnos user/assistant completos (sin el mensaje de bienvenida inicial)
+    const history = messages
+      .filter((m) => m.role === "user" || (m.role === "assistant" && m.text && !m.text.includes("Soy el asistente")))
+      .map((m) => ({ role: m.role, text: m.text }));
+
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
     setSending(true);
 
     try {
-      const data = await sendChatMessage(text);
+      const data = await sendChatMessage(text, history);
 
       // Auto-add: si la IA devuelve IDs para agregar al carrito, los agrega silenciosamente
       if (data.add_to_cart?.length > 0) {

@@ -3,7 +3,7 @@ import os
 import re
 from typing import TypedDict
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import StateGraph, START, END
 from sqlalchemy.orm import Session
@@ -68,6 +68,7 @@ SYSTEM_PROMPT = (
 
 class ChatState(TypedDict):
     query: str
+    history: list[dict]  # [{"role": "user"|"assistant", "text": "..."}]
     products: list[Product]
     answer: str
     add_to_cart: list[int]
@@ -123,8 +124,16 @@ def _build_graph(db: Session):
 
         messages = [
             SystemMessage(content=SYSTEM_PROMPT),
-            HumanMessage(content=user_content),
         ]
+
+        # Agregar historial previo (máximo 10 turnos para no exceder el contexto)
+        for turn in state["history"][-10:]:
+            if turn["role"] == "user":
+                messages.append(HumanMessage(content=turn["text"]))
+            else:
+                messages.append(AIMessage(content=turn["text"]))
+
+        messages.append(HumanMessage(content=user_content))
 
         raw = _chat_model().invoke(messages).text
 
@@ -160,6 +169,6 @@ def _build_graph(db: Session):
     return graph.compile()
 
 
-def run_chat(db: Session, query: str) -> ChatState:
+def run_chat(db: Session, query: str, history: list[dict] | None = None) -> ChatState:
     graph = _build_graph(db)
-    return graph.invoke({"query": query, "products": [], "answer": "", "add_to_cart": []})
+    return graph.invoke({"query": query, "history": history or [], "products": [], "answer": "", "add_to_cart": []})
