@@ -1588,6 +1588,7 @@
 
 .footer-payment {
   display: grid;
+  align-content: start;
   gap: 8px;
 }
 
@@ -1595,19 +1596,46 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.footer-payment-methods span {
-  padding: 5px 9px;
-  border-radius: 6px;
+.footer-payment-methods li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 7px;
   background: #fff;
-  color: #272565;
-  font-weight: 750;
 }
 
-.footer-payment-methods span:last-child {
-  background: #f4e6f7;
-  color: #702581;
+.footer-payment-methods img {
+  display: block;
+  max-width: calc(100% - 6px);
+  height: auto;
+  object-fit: contain;
+}
+
+.footer-payment-methods .footer-payment-yape {
+  background: #701787;
+}
+
+@media (max-width: 540px) {
+  .footer-payment-methods {
+    gap: 5px;
+  }
+
+  .footer-payment-methods li {
+    width: 40px;
+    height: 32px;
+  }
+
+  .footer-payment-yape img {
+    width: 32px;
+  }
 }
 
 @media (max-width: 760px) {

@@ -22,9 +22,11 @@ export default function Footer({ onOpenChat, onOpenCart, onOpenLogin, currentUse
         </div>
         <div className="footer-payment">
           <h2>Medios de pago</h2>
-          <div className="footer-payment-methods">
-            <span>Visa</span><span>Mastercard</span><span>Yape</span>
-          </div>
+          <ul className="footer-payment-methods">
+            <li><img src="/payments/visa.png" alt="Visa" width="42" height="42" loading="lazy" /></li>
+            <li><img src="/payments/mastercard.png" alt="Mastercard" width="50" height="50" loading="lazy" /></li>
+            <li className="footer-payment-yape"><img src="/payments/yape.png" alt="Yape" width="38" height="38" loading="lazy" /></li>
+          </ul>
         </div>
       </div>
       <div className="voltrenia-footer-bottom">© {new Date().getFullYear()} Voltrenia Tech.</div>
