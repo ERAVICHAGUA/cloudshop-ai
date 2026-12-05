@@ -17,8 +17,6 @@ function ProductCard({ product, image, category, cartQuantity, onViewDetails, on
         ) : (
           <span className="product-placeholder">⌘</span>
         )}
-
-        <span className="product-label">TECH</span>
       </div>
 
       <button

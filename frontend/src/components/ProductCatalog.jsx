@@ -19,12 +19,9 @@ function ProductCatalog({
 }) {
   return (
     <section className="products-section" id="productos">
-      <div className="catalog-cover">
-        <img className="catalog-cover-photo" src="/products/portada-componentes.jpg" alt="" loading="lazy" decoding="async" />
-        <div>
-          <h2>Componentes y tecnología</h2>
-          <p>Procesadores, memorias, gráficas y más para armar o mejorar tu equipo.</p>
-        </div>
+      <div className="catalog-heading">
+        <h2>Catálogo</h2>
+        <span className="product-counter" aria-live="polite">{filteredProducts.length} productos</span>
       </div>
 
       <div className="catalog-toolbar">
@@ -32,13 +29,13 @@ function ProductCatalog({
           <span>⌕</span>
           <input
             type="search"
+            id="buscar-productos"
             aria-label="Buscar productos"
             placeholder="Buscar productos..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        <span className="product-counter" aria-live="polite">{filteredProducts.length} productos</span>
       </div>
 
       <div className="category-filters">

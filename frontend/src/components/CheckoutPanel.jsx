@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createCheckout, getCheckoutAvailability, getCheckoutStatus } from "../services/api";
 import { formatPrice } from "../utils/format";
+import Brand from "./Brand";
 
 const statusMessages = {
   pending: ["Pago pendiente", "Estamos esperando la confirmación de Mercado Pago."],
@@ -316,7 +317,7 @@ function CheckoutLayout({ onExit, children }) {
   return (
     <div className="checkout-page">
       <header className="checkout-page-header">
-        <a className="brand" href="/"><span className="brand-icon">C</span>CloudShop <span className="brand-ai">AI</span></a>
+        <Brand />
         <button type="button" className="checkout-back" onClick={onExit}>← Volver a la tienda</button>
       </header>
       <main className="checkout-content">{children}</main>

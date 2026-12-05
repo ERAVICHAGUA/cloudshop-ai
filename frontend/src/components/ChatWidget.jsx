@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { sendChatMessage } from "../services/api";
 
-function ChatWidget() {
-  const [open, setOpen] = useState(false);
+function ChatWidget({ open, onToggle }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "¡Hola! Soy el asistente de CloudShop AI. Pregúntame sobre nuestros productos.",
+      text: "¡Hola! Soy el asistente de Voltrenia Tech. Pregúntame sobre los productos del catálogo.",
     },
   ]);
 
@@ -47,8 +46,9 @@ function ChatWidget() {
       <button
         type="button"
         className="chat-toggle"
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Abrir asistente de CloudShop"
+        onClick={onToggle}
+        aria-label={open ? "Cerrar asistente de Voltrenia Tech" : "Abrir asistente de Voltrenia Tech"}
+        aria-expanded={open}
       >
         {open ? "✕" : "💬"}
       </button>
@@ -56,7 +56,7 @@ function ChatWidget() {
       {open && (
         <div className="chat-panel">
           <div className="chat-header">
-            <strong>Asistente CloudShop</strong>
+            <strong>Asistente de Voltrenia Tech</strong>
           </div>
 
           <div className="chat-messages">

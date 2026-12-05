@@ -2,25 +2,17 @@ function Hero() {
   return (
     <section className="hero-section" id="inicio">
       <div className="hero-content">
-        <span className="eyebrow">TU TIENDA DE TECNOLOGÍA</span>
-        <h1>
-          Descubre tecnología para
-          <span> mejorar tu mundo.</span>
-        </h1>
-        <p>
-          Explora dispositivos y accesorios tecnológicos en una experiencia de
-          compra simple, moderna e inteligente.
-        </p>
+        <h1>Potencia <span>tu equipo.</span></h1>
+        <p>Componentes para armar tu PC, periféricos para tu escritorio y tecnología para todos los días.</p>
         <a href="#productos" className="primary-button">
-          Explorar productos →
+          Ver catálogo <span aria-hidden="true">↗</span>
         </a>
+        <a className="hero-category-link" href="#categorias">Explorar categorías</a>
       </div>
 
       <div className="hero-visual">
-        <div className="hero-brand">
-          <img src="/cloudshop-logo.svg" width="144" height="144" alt="" />
-          <strong>CloudShop <span>AI</span></strong>
-        </div>
+        <img className="hero-component-photo" src="/products/portada-componentes.jpg"
+          alt="Tarjeta gráfica, procesador, memoria RAM y placa base" fetchPriority="high" />
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { productImages, productCategories, categoryList } from "./data/products"
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Benefits from "./components/Benefits";
+import CategoryShowcase from "./components/CategoryShowcase";
 import ProductCatalog from "./components/ProductCatalog";
 import ProductModal from "./components/ProductModal";
 import CartPanel from "./components/CartPanel";
@@ -15,6 +16,7 @@ import AuthModal from "./components/AuthModal";
 import About from "./components/About";
 import Footer from "./components/Footer";
 import "./App.css";
+import "./Voltrenia.css";
 
 function getCheckoutLocation() {
   const params = new URLSearchParams(window.location.search);
@@ -31,9 +33,16 @@ function App() {
   const [categoryFilter, setCategoryFilter] = useState("Todas");
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [checkoutLocation, setCheckoutLocation] = useState(getCheckoutLocation);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const cart = useCart();
   const auth = useAuth();
+
+  function selectCategory(category) {
+    setSearch("");
+    setPriceFilter("all");
+    setCategoryFilter(category);
+  }
 
   function openCheckout() {
     const url = new URL(window.location.href);
@@ -126,11 +135,7 @@ function App() {
   }
 
   return (
-    <div className="store">
-      <div className="announcement">
-        Tecnología para cada momento de tu día
-      </div>
-
+    <div className="store storefront">
       <Navbar
         currentUser={auth.currentUser}
         sessionLoading={auth.sessionLoading}
@@ -142,7 +147,8 @@ function App() {
 
       <main>
         <Hero />
-        <Benefits />
+        <Benefits onOpenChat={() => setChatOpen(true)} />
+        <CategoryShowcase onSelect={selectCategory} />
 
         <ProductCatalog
           filteredProducts={filteredProducts}
@@ -165,7 +171,13 @@ function App() {
         <About />
       </main>
 
-      <Footer />
+      <Footer
+        onOpenChat={() => setChatOpen(true)}
+        onOpenCart={() => cart.setShowCart(true)}
+        onOpenLogin={() => auth.openAuth("login")}
+        currentUser={auth.currentUser}
+        onSelectCategory={selectCategory}
+      />
 
       {auth.showAuth && <AuthModal auth={auth} />}
 
@@ -197,7 +209,7 @@ function App() {
         />
       )}
 
-      <ChatWidget />
+      <ChatWidget open={chatOpen} onToggle={() => setChatOpen((open) => !open)} />
     </div>
   );
 }

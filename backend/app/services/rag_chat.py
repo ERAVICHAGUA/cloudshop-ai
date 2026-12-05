@@ -12,7 +12,7 @@ from app.services.embeddings import embed_text
 TOP_K = 5
 
 SYSTEM_PROMPT = (
-    "Eres el asistente de ventas de CloudShop AI, una tienda de tecnologia. "
+    "Eres el asistente de ventas de Voltrenia Tech, una tienda de tecnologia. "
     "Responde en espanol, de forma breve y amable. "
     "Usa EXCLUSIVAMENTE los productos listados en el contexto para responder; "
     "si el contexto no tiene algo relevante, dilo claramente en vez de inventar productos."

@@ -27,8 +27,8 @@ function AuthModal({ auth }) {
         aria-modal="true"
         aria-label={
           authMode === "login"
-            ? "Iniciar sesión en CloudShop AI"
-            : "Crear cuenta en CloudShop AI"
+            ? "Iniciar sesión en Voltrenia Tech"
+            : "Crear cuenta en Voltrenia Tech"
         }
         onClick={(event) => event.stopPropagation()}
       >
@@ -42,10 +42,10 @@ function AuthModal({ auth }) {
         </button>
 
         <div className="auth-header">
-          <div className="auth-logo">C</div>
+          <img className="auth-logo" src="/voltrenia-icon.svg" width="48" height="48" alt="" />
 
           <h2>
-            {authMode === "login" ? "Bienvenido a CloudShop AI" : "Crea tu cuenta"}
+            {authMode === "login" ? "Bienvenido a Voltrenia Tech" : "Crea tu cuenta"}
           </h2>
 
           <p>

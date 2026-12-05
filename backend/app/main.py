@@ -8,7 +8,7 @@ from app.api.chat import router as chat_router
 from app.api.checkout import router as checkout_router
 
 app = FastAPI(
-    title="CloudShop AI API",
+    title="Voltrenia Tech API",
     version="0.1.0"
 )
 
@@ -39,7 +39,7 @@ app.include_router(checkout_router)
 @app.get("/")
 def root():
     return {
-        "message": "CloudShop AI API"
+        "message": "Voltrenia Tech API"
     }
 
 

@@ -5,15 +5,6 @@
   color: #182235;
 }
 
-.announcement {
-  padding: 10px 20px;
-  background: #111c38;
-  color: #fff;
-  text-align: center;
-  font-size: 12px;
-  letter-spacing: .5px;
-}
-
 .navbar {
   display: flex;
   justify-content: space-between;
@@ -22,32 +13,6 @@
   padding: 20px max(5%, calc((100% - 1200px) / 2));
   background: white;
   border-bottom: 1px solid #edf0f5;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-ink);
-  font-size: 22px;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.brand-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-right: 5px;
-  border-radius: 11px;
-  color: white;
-  background: var(--color-primary);
-}
-
-.brand-ai {
-  color: var(--color-primary);
 }
 
 .nav-links {
@@ -143,40 +108,6 @@
 .hero-visual {
   display: grid;
   place-items: center;
-}
-
-.hero-brand {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(13px, 5vw, 24px);
-  width: min(340px, 65vw);
-  aspect-ratio: 1;
-  border: 1px solid #9081f35e;
-  border-radius: 24%;
-  color: #fff;
-  background: radial-gradient(ellipse at 46% 4%, #5c47c5, #302471 55%, #171435);
-  box-shadow: 0 26px 58px #31238436, inset 0 1px 0 #ffffff29;
-}
-
-.hero-brand img {
-  display: block;
-  width: clamp(80px, 40%, 144px);
-  height: auto;
-  filter: drop-shadow(0 12px 22px #140d4e54);
-}
-
-.hero-brand strong {
-  font-size: clamp(1.15rem, 5.5vw, 2.35rem);
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-}
-
-.hero-brand strong span {
-  color: #d7cfff;
 }
 
 .benefits {
@@ -313,19 +244,6 @@
 .product-placeholder {
   font-size: 78px;
   color: #aaa4ff;
-}
-
-.product-label {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  z-index: 2;
-  background: white;
-  padding: 6px 9px;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--color-primary);
 }
 
 .product-details {
@@ -546,23 +464,6 @@
 
   .hero-visual {
     grid-row: 1;
-  }
-
-  .hero-brand {
-    flex-direction: row;
-    gap: 12px;
-    width: auto;
-    aspect-ratio: auto;
-    padding: 9px 16px 9px 9px;
-    border-radius: 17px;
-  }
-
-  .hero-brand img {
-    width: 42px;
-  }
-
-  .hero-brand strong {
-    font-size: 1.2rem;
   }
 
   .benefits {
@@ -823,53 +724,11 @@
 
 /* Filtros por categoría */
 
-.catalog-cover {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 250px;
-  margin-bottom: 22px;
-  padding: clamp(24px, 5vw, 56px);
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 20px;
-  background: #161835;
-  color: #fff;
-}
-
 .catalog-cover-photo,
-.catalog-cover::after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 .catalog-cover-photo {
   z-index: -2;
   object-fit: cover;
   object-position: right center;
-}
-
-.catalog-cover::after {
-  z-index: -1;
-  background: linear-gradient(90deg, #10132ee8 0%, #10132ec0 33%, #10132e00 72%);
-  content: "";
-}
-
-.catalog-cover h2 {
-  max-width: 14ch;
-  margin: 0 0 10px;
-  font-size: clamp(1.9rem, 4vw, 3.2rem);
-  letter-spacing: -0.045em;
-  line-height: 1.04;
-}
-
-.catalog-cover p {
-  max-width: 32ch;
-  margin: 0;
-  color: #e8ebff;
-  line-height: 1.45;
 }
 
 .catalog-toolbar {
@@ -886,23 +745,11 @@
   margin: 0;
 }
 
-.catalog-toolbar .product-counter {
-  flex: 0 0 auto;
-}
-
 @media (max-width: 540px) {
-  .catalog-cover {
-    min-height: 300px;
-    align-items: flex-end;
-  }
-
   .catalog-cover-photo {
     object-position: 78% center;
   }
 
-  .catalog-cover::after {
-    background: linear-gradient(0deg, #10132ef5 0%, #10132eb0 45%, #10132e00 92%);
-  }
 }
 
 .category-filters {
@@ -958,7 +805,7 @@
 }
 
 
-/* Autenticación CloudShop AI */
+/* Autenticación */
 
 .auth-overlay {
   position: fixed;
