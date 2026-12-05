@@ -14,9 +14,9 @@ const statusMessages = {
 };
 
 const paymentMethods = [
-  { id: "credit", mark: "CC", name: "Tarjeta de crédito", details: "Visa, Mastercard y otras tarjetas habilitadas" },
-  { id: "debit", mark: "TD", name: "Tarjeta de débito", details: "Paga con tu tarjeta de débito" },
-  { id: "yape", mark: "Yape", name: "Yape", details: "Paga en soles desde tu billetera" },
+  { id: "credit", icon: "/payments/checkout-credito.png", name: "Tarjeta de crédito", details: "Visa, Mastercard y otras tarjetas habilitadas" },
+  { id: "debit", icon: "/payments/checkout-debito.png", name: "Tarjeta de débito", details: "Paga con tu tarjeta de débito" },
+  { id: "yape", icon: "/payments/checkout-yape.png", name: "Yape", details: "Paga en soles desde tu billetera" },
 ];
 
 const exampleDelivery = { address: "Av. Ejemplo 123", district: "Miraflores", city: "Lima" };
@@ -218,7 +218,7 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
                     <label key={option.id} className={`checkout-method ${method === option.id ? "checkout-method-selected" : ""}`}>
                       <input type="radio" name="payment-method" value={option.id}
                         checked={method === option.id} onChange={() => setMethod(option.id)} />
-                      <span className="checkout-method-icon" aria-hidden="true">{option.mark}</span>
+                      <img className="checkout-method-icon" src={option.icon} alt="" width="44" height="38" />
                       <span><strong>{option.name}</strong><small>{option.details}</small></span>
                     </label>
                   ))}

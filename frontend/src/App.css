@@ -1405,19 +1405,11 @@
 }
 
 .checkout-method-icon {
-  display: grid;
-  height: 34px;
-  place-items: center;
+  display: block;
+  width: 44px;
+  height: 38px;
   border-radius: 8px;
-  color: #5148d5;
-  background: #edebff;
-  font-size: 0.75rem;
-  font-weight: 800;
-}
-
-.checkout-method:has([value="yape"]) .checkout-method-icon {
-  color: #762285;
-  background: #f5e7f7;
+  object-fit: contain;
 }
 
 .checkout-method strong,
