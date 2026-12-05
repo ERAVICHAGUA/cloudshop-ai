@@ -95,19 +95,35 @@ def _build_graph(db: Session):
         return {**state, "products": products}
 
     def generate(state: ChatState) -> ChatState:
-        catalog_context = "\n".join(
-            f"- ID:{p.id} | {p.name} | S/ {p.price:.2f} | stock: {p.stock} | {p.description}"
-            for p in state["products"]
-        ) or "(no se encontraron productos relevantes)"
+        # Si no hay productos relevantes o la consulta es un saludo/tema general,
+        # no inyectamos el catálogo para no provocar que la IA los liste
+        query_lower = state["query"].strip().lower()
+        greetings = {"hola", "hi", "hey", "buenas", "buen dia", "buen día",
+                     "buenos dias", "buenos días", "buenas tardes", "buenas noches",
+                     "como estas", "cómo estás", "que tal", "qué tal"}
+        is_greeting = query_lower in greetings or len(query_lower.split()) <= 2 and any(
+            query_lower.startswith(g) for g in greetings
+        )
+
+        if is_greeting or not state["products"]:
+            catalog_context = ""
+        else:
+            catalog_context = "\n".join(
+                f"- ID:{p.id} | {p.name} | S/ {p.price:.2f} | stock: {p.stock} | {p.description}"
+                for p in state["products"]
+            )
+
+        if catalog_context:
+            user_content = (
+                f"Productos disponibles relevantes a la consulta:\n{catalog_context}\n\n"
+                f"Consulta del usuario: {state['query']}"
+            )
+        else:
+            user_content = f"Consulta del usuario: {state['query']}"
 
         messages = [
             SystemMessage(content=SYSTEM_PROMPT),
-            HumanMessage(
-                content=(
-                    f"Productos disponibles relevantes a la consulta:\n{catalog_context}\n\n"
-                    f"Consulta del usuario: {state['query']}"
-                )
-            ),
+            HumanMessage(content=user_content),
         ]
 
         raw = _chat_model().invoke(messages).text
@@ -121,7 +137,10 @@ def _build_graph(db: Session):
             # Limpiar la línea de la respuesta visible
             raw = re.sub(r"\nADD_TO_CART:\[[0-9,\s]*\]", "", raw).strip()
 
-        return {**state, "answer": raw, "add_to_cart": add_to_cart}
+        # Si era saludo/tema general, no devolvemos productos en la lista
+        products_to_return = [] if (is_greeting or not catalog_context) else state["products"]
+
+        return {**state, "answer": raw, "add_to_cart": add_to_cart, "products": products_to_return}
 
     graph = StateGraph(ChatState)
     graph.add_node("retrieve", retrieve)
