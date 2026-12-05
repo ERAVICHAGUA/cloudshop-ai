@@ -1,86 +1,3 @@
-const componentImageSheets = [
-  [
-    "RAM DDR4 8 GB 3200 MHz",
-    "RAM DDR4 16 GB 3200 MHz",
-    "Kit RAM DDR4 32 GB 3600 MHz",
-    "RAM DDR4 SO-DIMM 16 GB",
-    "RAM DDR5 16 GB 5600 MT/s",
-    "Kit RAM DDR5 32 GB 6000 MT/s",
-    "Kit RAM DDR5 RGB 64 GB",
-    "RAM DDR5 SO-DIMM 32 GB",
-    "Tarjeta gráfica GeForce RTX 4060 8 GB",
-  ],
-  [
-    "Tarjeta gráfica GeForce RTX 4060 Ti 16 GB",
-    "Tarjeta gráfica GeForce RTX 4070 SUPER 12 GB",
-    "Tarjeta gráfica GeForce RTX 5070 12 GB",
-    "Tarjeta gráfica Radeon RX 7600 8 GB",
-    "Tarjeta gráfica Radeon RX 7700 XT 12 GB",
-    "Tarjeta gráfica Radeon RX 7800 XT 16 GB",
-    "Tarjeta gráfica Intel Arc B580 12 GB",
-    "Procesador AMD Ryzen 5 5600",
-    "Procesador AMD Ryzen 7 5700X",
-  ],
-  [
-    "Procesador AMD Ryzen 5 7600",
-    "Procesador AMD Ryzen 7 7700",
-    "Procesador Intel Core i3-12100F",
-    "Procesador Intel Core i5-12400F",
-    "Procesador Intel Core i5-14400",
-    "Procesador Intel Core i7-14700K",
-    "Placa base A520 micro-ATX AM4",
-    "Placa base B550 micro-ATX AM4",
-    "Placa base B650 ATX AM5",
-  ],
-  [
-    "Placa base B650 Wi-Fi micro-ATX",
-    "Placa base H610 micro-ATX DDR4",
-    "Placa base B760 ATX DDR5",
-    "Fuente ATX 450 W",
-    "Fuente ATX 550 W 80 PLUS Bronze",
-    "Fuente ATX 650 W 80 PLUS Bronze",
-    "Fuente modular 750 W 80 PLUS Gold",
-    "Fuente modular 850 W 80 PLUS Gold",
-    "Disipador CPU torre 120 mm",
-  ],
-  [
-    "Disipador CPU doble torre",
-    "Refrigeración líquida AIO 240 mm",
-    "Refrigeración líquida AIO 360 mm",
-    "Pack de ventiladores ARGB 120 mm",
-    "SSD NVMe 500 GB PCIe 3.0",
-    "SSD NVMe 1 TB PCIe 4.0",
-    "SSD NVMe 4 TB PCIe 4.0",
-    "SSD externo USB-C 1 TB",
-    "Disco duro interno 4 TB SATA",
-  ],
-  [
-    "Router Wi-Fi 6 AX1800",
-    "Sistema Mesh Wi-Fi 6 de 2 nodos",
-    "Adaptador USB Wi-Fi de doble banda",
-    "Tarjeta PCIe Wi-Fi 6 y Bluetooth",
-    "Switch Gigabit de 8 puertos",
-    "Gabinete ATX frontal mesh",
-    "Gabinete micro-ATX compacto",
-    "Kit de herramientas para PC de 24 piezas",
-    "Dock USB-C doble monitor",
-  ],
-];
-
-const componentImages = Object.fromEntries(
-  componentImageSheets.flatMap((names, sheetIndex) => {
-    const sheetNumber = String(sheetIndex + 1).padStart(2, "0");
-    return names.map((name, index) => [
-      name,
-      {
-        src: `/products/componentes-${sheetNumber}.jpg`,
-        column: index % 3,
-        row: Math.floor(index / 3),
-      },
-    ]);
-  }),
-);
-
 export const productImages = {
   "Laptop Lenovo IdeaPad": "/products/laptop-lenovo.jpg",
   "Mouse Logitech M185": "/products/mouse-logitech.jpg",
@@ -105,26 +22,11 @@ export const productImages = {
   "SSD SATA 500 GB": "/products/ssd-kingston.jpg",
   "Hub USB-C 8 en 1": "/products/hub-usbc.jpg",
   "Mouse pad XXL antideslizante": "/products/mousepad-xl.jpg",
-  ...componentImages,
-  "Procesador AMD Ryzen 7 5700X": {
-    src: "/products/amd-ryzen-7-5700x.jpg",
-    credit: {
-      author: "Qurren",
-      source: "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_7_5700X_1.jpg",
-      license: "CC BY-SA 4.0",
-      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-    },
-  },
-  "Procesador AMD Ryzen 5 7600": {
-    src: "/products/amd-ryzen-5-7600.jpg",
-    credit: {
-      author: "Rainer Knäpper",
-      source: "https://commons.wikimedia.org/wiki/File:AMD_Ryzen_5_7600_top_IMGP6773_smial_wp.jpg",
-      license: "Licencia Arte Libre",
-      licenseUrl: "https://artlibre.org/licence/lal/en/",
-      note: "Imagen reducida a 500 px",
-    },
-  },
+  "SSD NVMe 500 GB PCIe 3.0": "/products/ssd-kingston.jpg",
+  "SSD NVMe 1 TB PCIe 4.0": "/products/ssd-kingston.jpg",
+  "SSD NVMe 4 TB PCIe 4.0": "/products/ssd-kingston.jpg",
+  "SSD externo USB-C 1 TB": "/products/ssd-kingston.jpg",
+  "Dock USB-C doble monitor": "/products/hub-usbc.jpg",
 };
 
 export const productCategories = {
