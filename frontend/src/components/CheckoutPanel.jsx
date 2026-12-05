@@ -31,6 +31,7 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
   const [step, setStep] = useState(orderId ? 2 : 1);
   const [method, setMethod] = useState("");
   const [demoApproved, setDemoApproved] = useState(false);
+  const [rememberCard, setRememberCard] = useState(false);
   const [delivery, setDelivery] = useState({ address: "", district: "", city: "" });
   const dialogRef = useRef(null);
   const demoDoneRef = useRef(null);
@@ -112,6 +113,7 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
 
   function openPayment() {
     setDemoApproved(false);
+    setRememberCard(false);
     dialogRef.current?.showModal();
   }
 
@@ -281,23 +283,41 @@ export default function CheckoutPanel({ cart, auth, orderId, onExit, onComplete 
               </button>
             </>
           ) : available === false ? (
-            <>
+            <div className={method === "yape" ? "checkout-yape-demo" : undefined}>
               <p>Modo demo. Los campos muestran datos de ejemplo.</p>
               <div className="checkout-fields checkout-preview-fields" aria-label="Campos de ejemplo">
                 {method === "yape" ? (
-                  <><label>Número de celular<input disabled placeholder="999 000 000" /></label>
-                    <label className="checkout-wide">Código de aprobación<input disabled placeholder="000 000" /></label></>
+                  <>
+                    <label className="checkout-wide">
+                      Ingresa tu celular Yape
+                      <input type="tel" disabled placeholder="999 000 000" />
+                    </label>
+                    <div className="checkout-wide checkout-yape-code">
+                      <label htmlFor="yape-demo-code">Código de aprobación</label>
+                      <small id="yape-code-help">En Yape, abre «Aprobar compras» para encontrar el código.</small>
+                      <input id="yape-demo-code" inputMode="numeric" aria-describedby="yape-code-help" disabled placeholder="000 000" />
+                    </div>
+                  </>
                 ) : (
-                  <><label className="checkout-wide">Número de tarjeta<input disabled placeholder="•••• •••• •••• ••••" /></label>
+                  <>
+                    <label className="checkout-wide">Número de tarjeta<input disabled placeholder="•••• •••• •••• ••••" /></label>
                     <label>Vencimiento<input disabled placeholder="MM/AA" /></label>
                     <label>CVV<input disabled placeholder="•••" /></label>
-                    <label className="checkout-wide">Titular de la tarjeta<input disabled placeholder="Nombre y apellido" /></label></>
+                    <label>Nombre<input disabled placeholder="Ana" /></label>
+                    <label>Apellido<input disabled placeholder="Ejemplo" /></label>
+                    <label className="checkout-wide">Correo electrónico<input type="email" disabled placeholder="ana@example.com" /></label>
+                    <label className="checkout-wide checkout-remember-card">
+                      <input type="checkbox" checked={rememberCard} onChange={(event) => setRememberCard(event.target.checked)} />
+                      <span>Recordar tarjeta <small>La demo no guarda los datos de la tarjeta.</small></span>
+                    </label>
+                  </>
                 )}
               </div>
-              <button type="button" className="primary-button" onClick={() => setDemoApproved(true)}>
-                Simular pago de {formatPrice(cart.cartTotal)}
+              <button type="button" className="primary-button checkout-demo-button" onClick={() => setDemoApproved(true)}>
+                {method === "yape" ? "Yapear en demo" : "Simular pago de"} {formatPrice(cart.cartTotal)}
               </button>
-            </>
+              {method === "yape" && <img className="checkout-yape-logo" src="/payments/checkout-yape.png" alt="Yape" width="48" height="48" />}
+            </div>
           ) : (
             <>
               <p>Elige tu medio de pago y completa la operación en Mercado Pago.</p>

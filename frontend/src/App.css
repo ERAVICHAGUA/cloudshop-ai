@@ -1557,6 +1557,56 @@
   opacity: 1;
 }
 
+.checkout-fields .checkout-remember-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.checkout-remember-card input[type="checkbox"] {
+  flex: 0 0 17px;
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.checkout-remember-card small,
+.checkout-yape-code small {
+  display: block;
+  margin-top: 3px;
+  color: #536079;
+  font-size: .79rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.checkout-yape-code {
+  grid-column: 1 / -1;
+}
+
+.checkout-yape-code input {
+  margin-top: 8px;
+}
+
+.checkout-yape-demo .checkout-demo-button {
+  background: #742582;
+}
+
+.checkout-yape-demo .checkout-demo-button:hover {
+  background: #60206c;
+}
+
+.checkout-yape-logo {
+  display: block;
+  margin: 14px auto 0;
+  border-radius: 9px;
+}
+
 .checkout-demo-success {
   display: flex;
   align-items: flex-start;
