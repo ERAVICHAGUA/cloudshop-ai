@@ -83,15 +83,24 @@ def _chat_model() -> ChatGoogleGenerativeAI:
 
 def _build_graph(db: Session):
     def retrieve(state: ChatState) -> ChatState:
-        query_embedding = embed_text(state["query"])
+        def search(text: str) -> list[Product]:
+            return (
+                db.query(Product)
+                .filter(Product.embedding.is_not(None))
+                .order_by(Product.embedding.cosine_distance(embed_text(text)))
+                .limit(TOP_K)
+                .all()
+            )
 
-        products = (
-            db.query(Product)
-            .filter(Product.embedding.is_not(None))
-            .order_by(Product.embedding.cosine_distance(query_embedding))
-            .limit(TOP_K)
-            .all()
-        )
+        products = search(state["query"])
+
+        # Una pregunta de seguimiento ("¿cuál es más barato?") no nombra el tema:
+        # se agregan los productos que corresponden a los últimos mensajes del usuario.
+        previous = [t["text"] for t in state["history"] if t["role"] == "user"][-3:]
+        if previous:
+            earlier = search("\n".join(previous))
+            known = {p.id for p in earlier}
+            products = earlier + [p for p in products if p.id not in known]
 
         return {**state, "products": products}
 
