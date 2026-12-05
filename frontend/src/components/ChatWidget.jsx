@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { sendChatMessage } from "../services/api";
 
+function renderMarkdownBold(text) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  return parts.map((part, index) =>
+    index % 2 === 1 ? <strong key={index}>{part}</strong> : part
+  );
+}
+
 function ChatWidget({ open, onToggle }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -65,7 +72,7 @@ function ChatWidget({ open, onToggle }) {
                 key={index}
                 className={`chat-bubble chat-bubble-${message.role}`}
               >
-                <p>{message.text}</p>
+                <p>{renderMarkdownBold(message.text)}</p>
 
                 {message.products?.length > 0 && (
                   <ul className="chat-products">
