@@ -17,10 +17,9 @@ function Hero() {
       </div>
 
       <div className="hero-visual">
-        <div className="hero-orb">
-          <span>CloudShop</span>
-          <strong>AI</strong>
-          <small>TECH STORE</small>
+        <div className="hero-brand">
+          <img src="/cloudshop-logo.svg" width="144" height="144" alt="" />
+          <strong>CloudShop <span>AI</span></strong>
         </div>
       </div>
     </section>
