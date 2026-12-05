@@ -15,6 +15,7 @@ import CheckoutPanel from "./components/CheckoutPanel";
 import ChatWidget from "./components/ChatWidget";
 import AuthModal from "./components/AuthModal";
 import About from "./components/About";
+import AboutPage from "./components/AboutPage";
 import Footer from "./components/Footer";
 import "./App.css";
 import "./Voltrenia.css";
@@ -27,7 +28,10 @@ function getCheckoutLocation() {
 }
 
 function App() {
-  const isCatalog = /^\/productos\/?$/.test(window.location.pathname);
+  const path = window.location.pathname.replace(/\/$/, "") || "/";
+  const isCatalog = path === "/productos";
+  const isCategories = path === "/categorias";
+  const isAbout = path === "/nosotros";
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -89,13 +93,15 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.title = isCatalog
-      ? "Productos | Voltrenia Tech"
-      : "Voltrenia Tech | Componentes y tecnología";
+    document.title = {
+      "/productos": "Productos | Voltrenia Tech",
+      "/categorias": "Categorías | Voltrenia Tech",
+      "/nosotros": "Nosotros | Voltrenia Tech",
+    }[path] ?? "Voltrenia Tech | Componentes y tecnología";
     if (isCatalog && window.location.hash === "#buscar-productos") {
       document.getElementById("buscar-productos")?.focus();
     }
-  }, [isCatalog]);
+  }, [isCatalog, path]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -146,7 +152,7 @@ function App() {
   return (
     <div className="store storefront">
       <Navbar
-        isCatalog={isCatalog}
+        path={path}
         currentUser={auth.currentUser}
         sessionLoading={auth.sessionLoading}
         onLogout={auth.logout}
@@ -174,6 +180,12 @@ function App() {
           onViewDetails={setSelectedProduct}
           onAddToCart={cart.addToCart}
           />
+        ) : isCategories ? (
+          <div className="landing-market category-directory-page">
+            <CategoryShowcase products={products} expanded />
+          </div>
+        ) : isAbout ? (
+          <AboutPage products={products} />
         ) : (
           <>
             <div className="landing-opening">

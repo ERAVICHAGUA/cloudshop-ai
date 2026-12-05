@@ -1,21 +1,27 @@
 import Brand from "./Brand";
 
-function Navbar({ isCatalog, currentUser, sessionLoading, onLogout, onOpenLogin, cartCount, onOpenCart }) {
+const mainLinks = [
+  ["/", "Inicio"],
+  ["/productos", "Productos"],
+  ["/categorias", "Categorías"],
+  ["/nosotros", "Nosotros"],
+];
+
+function Navbar({ path, currentUser, sessionLoading, onLogout, onOpenLogin, cartCount, onOpenCart }) {
   return (
     <header className="navbar">
       <Brand />
 
       <nav className="nav-links" aria-label="Navegación principal">
-        <a href="/" aria-current={isCatalog ? undefined : "page"}>Inicio</a>
-        <a href="/productos" aria-current={isCatalog ? "page" : undefined}>Productos</a>
-        <a href="/#categorias">Categorías</a>
-        <a href="/#nosotros">Nosotros</a>
+        {mainLinks.map(([href, label]) => (
+          <a key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</a>
+        ))}
         <a href="#ayuda">Ayuda</a>
       </nav>
 
       <div className="nav-actions">
         <a className="nav-search" href="/productos#buscar-productos"
-          onClick={() => isCatalog && document.getElementById("buscar-productos")?.focus({ preventScroll: true })}>
+          onClick={() => path === "/productos" && document.getElementById("buscar-productos")?.focus({ preventScroll: true })}>
           Buscar
         </a>
         {sessionLoading ? null : currentUser ? (

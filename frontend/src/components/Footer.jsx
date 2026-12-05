@@ -11,8 +11,8 @@ export default function Footer({ onOpenChat, onOpenCart, onOpenLogin, currentUse
         <div>
           <h2>Tienda</h2>
           <a href="/productos">Todos los productos</a>
-          <a href="/#categorias">Explorar categorías</a>
-          <a href="/#nosotros">Nosotros</a>
+          <a href="/categorias">Explorar categorías</a>
+          <a href="/nosotros">Nosotros</a>
         </div>
         <div>
           <h2>Compra y ayuda</h2>

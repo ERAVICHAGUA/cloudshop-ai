@@ -7,7 +7,7 @@ function Hero() {
         <a href="/productos" className="primary-button">
           Ver catálogo <span aria-hidden="true">↗</span>
         </a>
-        <a className="hero-category-link" href="#categorias">Explorar categorías</a>
+        <a className="hero-category-link" href="/categorias">Explorar categorías</a>
       </div>
 
       <div className="hero-visual">
