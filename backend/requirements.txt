@@ -1,6 +1,10 @@
     fastapi
     uvicorn
     sqlalchemy
+    alembic
     psycopg2-binary
     python-dotenv
     prometheus-fastapi-instrumentator
+    pwdlib[argon2]
+    email-validator
+    PyJWT

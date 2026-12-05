@@ -97,6 +97,17 @@ jobs:
           test "$DATABASE_URL" != "None"
           export DATABASE_URL
 
+          JWT_SECRET_KEY=$(aws ssm get-parameter \
+            --name /cloudshop/dev/jwt_secret_key \
+            --with-decryption \
+            --region "$REGION" \
+            --query Parameter.Value \
+            --output text)
+
+          test -n "$JWT_SECRET_KEY"
+          test "$JWT_SECRET_KEY" != "None"
+          export JWT_SECRET_KEY
+
           echo "Checking existing PostgreSQL"
 
           test "$(docker inspect -f '{{.State.Running}}' cloudshop-postgres)" = "true"

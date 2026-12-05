@@ -1,5 +1,4 @@
-﻿services:
-
+services:
 
   backend:
     image: 463984225717.dkr.ecr.us-east-1.amazonaws.com/cloudshop-backend:${TAG}
@@ -8,10 +7,10 @@
       - "8001:8000"
     environment:
       DATABASE_URL: ${DATABASE_URL}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     networks:
       - cloudshop-network
     restart: always
-
 
   frontend:
     image: 463984225717.dkr.ecr.us-east-1.amazonaws.com/cloudshop-frontend:${TAG}

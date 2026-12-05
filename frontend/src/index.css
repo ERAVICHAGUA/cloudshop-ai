@@ -4,6 +4,21 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+
+  --color-primary: #635bff;
+  --color-primary-hover: #5148e8;
+  --color-primary-soft: #f1f0ff;
+  --color-ink: #17223c;
+  --color-bg: #f8fafc;
+  --color-border: #e2e6ef;
+  --color-danger: #dc2626;
+  --color-success: #15803d;
+
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --container-max: 1200px;
 }
 
 * {

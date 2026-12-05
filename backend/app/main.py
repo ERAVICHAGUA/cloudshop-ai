@@ -1,11 +1,9 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from prometheus_fastapi_instrumentator import Instrumentator    
+from prometheus_fastapi_instrumentator import Instrumentator
 
-from app.database.database import Base, engine
-from app.models.product import Product
 from app.api.products import router as products_router
-
+from app.api.auth import router as auth_router
 
 app = FastAPI(
     title="CloudShop AI API",
@@ -13,8 +11,6 @@ app = FastAPI(
 )
 
 Instrumentator().instrument(app).expose(app)
-
-Base.metadata.create_all(bind=engine)
 
 origins = [
     "http://localhost:5173",
@@ -34,7 +30,7 @@ app.add_middleware(
 
 
 app.include_router(products_router)
-
+app.include_router(auth_router)
 
 @app.get("/")
 def root():

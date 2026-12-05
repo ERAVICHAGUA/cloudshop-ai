@@ -40,3 +40,5 @@ Thumbs.db
 
 # Ansible local inventory
 infra/ansible/inventory.ini
+
+cloudshop-production.tar.gz

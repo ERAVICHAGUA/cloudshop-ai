@@ -7,6 +7,7 @@ services:
       - "8001:8000"
     environment:
       DATABASE_URL: postgresql://cloudshop:cloudshop123@postgres:5432/cloudshop
+      JWT_SECRET_KEY: "2c372bd823919d4bc7d703f6c328bc3f2804a64268bb8c23320597241a403f61"
     depends_on:
       - postgres
 

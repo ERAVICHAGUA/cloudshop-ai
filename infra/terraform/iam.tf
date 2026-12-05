@@ -54,7 +54,10 @@ resource "aws_iam_policy" "ec2_parameter_store" {
           "ssm:GetParameter"
         ]
 
-        Resource = aws_ssm_parameter.database_url.arn
+        Resource = [
+          aws_ssm_parameter.database_url.arn,
+          aws_ssm_parameter.jwt_secret_key.arn,
+        ]
       }
     ]
   })

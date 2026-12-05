@@ -1,5 +1,7 @@
+
 const API_URL = "";
 
+// Obtener los productos del catálogo
 export async function getProducts() {
   const response = await fetch(`${API_URL}/api/products/`);
 
@@ -8,4 +10,75 @@ export async function getProducts() {
   }
 
   return response.json();
+}
+
+// Registrar un nuevo usuario
+export async function registerUser(userData) {
+  const response = await fetch(`${API_URL}/api/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(userData),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "No se pudo registrar el usuario"
+    );
+  }
+
+  return data;
+}
+
+// Iniciar sesión y obtener el JWT
+export async function loginUser(email, password) {
+  const response = await fetch(`${API_URL}/api/auth/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email,
+      password,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "No se pudo iniciar sesión"
+    );
+  }
+
+  return data;
+}
+
+// Obtener el perfil del usuario autenticado
+export async function getCurrentUser(token) {
+  const response = await fetch(`${API_URL}/api/auth/me`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "No se pudo obtener el perfil"
+    );
+  }
+
+  return data;
 }
