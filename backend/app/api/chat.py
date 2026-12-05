@@ -15,4 +15,4 @@ router = APIRouter(
 def chat(data: ChatRequest, db: Session = Depends(get_db)):
     result = run_chat(db, data.message)
 
-    return ChatResponse(answer=result["answer"], products=result["products"])
+    return ChatResponse(answer=result["answer"], products=result["products"], add_to_cart=result["add_to_cart"])

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sendChatMessage } from "../services/api";
 
 function renderMarkdownBold(text) {
@@ -8,24 +8,31 @@ function renderMarkdownBold(text) {
   );
 }
 
-function ChatWidget({ open, onToggle }) {
+function ChatWidget({ open, onToggle, products = [], onAddToCart, onOpenCart }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      text: "¡Hola! Soy el asistente de Voltrenia Tech. Pregúntame sobre los productos del catálogo.",
+      text: "¡Hola! Soy el asistente de Voltrenia Tech. Pregúntame sobre productos, métodos de pago o cualquier duda sobre la tienda.",
     },
   ]);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, open]);
+
+  function handleAddToCart(product) {
+    onAddToCart(product);
+    onOpenCart();
+  }
 
   async function handleSend(event) {
     event.preventDefault();
 
     const text = input.trim();
-
-    if (!text || sending) {
-      return;
-    }
+    if (!text || sending) return;
 
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
@@ -34,14 +41,21 @@ function ChatWidget({ open, onToggle }) {
     try {
       const data = await sendChatMessage(text);
 
+      // Auto-add: si la IA devuelve IDs para agregar al carrito, los agrega silenciosamente
+      if (data.add_to_cart?.length > 0) {
+        const toAdd = products.filter((p) => data.add_to_cart.includes(p.id));
+        toAdd.forEach((p) => onAddToCart(p));
+        if (toAdd.length > 0) onOpenCart();
+      }
+
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: data.answer, products: data.products },
+        { role: "assistant", text: data.answer, products: data.products, autoAdded: data.add_to_cart ?? [] },
       ]);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: `Error: ${err.message}` },
+        { role: "assistant", text: `Ups, hubo un error: ${err.message}` },
       ]);
     } finally {
       setSending(false);
@@ -76,12 +90,28 @@ function ChatWidget({ open, onToggle }) {
 
                 {message.products?.length > 0 && (
                   <ul className="chat-products">
-                    {message.products.map((product) => (
-                      <li key={product.id}>
-                        <strong>{product.name}</strong> — S/{" "}
-                        {product.price.toFixed(2)}
-                      </li>
-                    ))}
+                    {message.products.map((product) => {
+                      const wasAutoAdded = message.autoAdded?.includes(product.id);
+                      return (
+                        <li key={product.id} className="chat-product-item">
+                          <span>
+                            <strong>{product.name}</strong> — S/{" "}
+                            {product.price.toFixed(2)}
+                          </span>
+                          {wasAutoAdded ? (
+                            <span className="chat-added-badge">✓ Agregado</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="chat-add-btn"
+                              onClick={() => handleAddToCart(product)}
+                            >
+                              + Carrito
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
@@ -92,6 +122,7 @@ function ChatWidget({ open, onToggle }) {
                 <p>Escribiendo…</p>
               </div>
             )}
+            <div ref={messagesEndRef} />
           </div>
 
           <form className="chat-input-row" onSubmit={handleSend}>

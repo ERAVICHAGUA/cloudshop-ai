@@ -10,3 +10,4 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     products: list[ProductResponse]
+    add_to_cart: list[int] = []

@@ -235,7 +235,13 @@ function App() {
         />
       )}
 
-      <ChatWidget open={chatOpen} onToggle={() => setChatOpen((open) => !open)} />
+      <ChatWidget
+        open={chatOpen}
+        onToggle={() => setChatOpen((open) => !open)}
+        products={products}
+        onAddToCart={cart.addToCart}
+        onOpenCart={() => cart.setShowCart(true)}
+      />
     </div>
   );
 }
