@@ -1,21 +1,21 @@
 import Brand from "./Brand";
 
-function Navbar({ currentUser, sessionLoading, onLogout, onOpenLogin, cartCount, onOpenCart }) {
+function Navbar({ isCatalog, currentUser, sessionLoading, onLogout, onOpenLogin, cartCount, onOpenCart }) {
   return (
     <header className="navbar">
-      <Brand href="#inicio" />
+      <Brand />
 
       <nav className="nav-links" aria-label="Navegación principal">
-        <a href="#inicio">Inicio</a>
-        <a href="#categorias">Categorías</a>
-        <a href="#productos">Catálogo</a>
-        <a href="#nosotros">Nosotros</a>
+        <a href="/" aria-current={isCatalog ? undefined : "page"}>Inicio</a>
+        <a href="/productos" aria-current={isCatalog ? "page" : undefined}>Productos</a>
+        <a href="/#categorias">Categorías</a>
+        <a href="/#nosotros">Nosotros</a>
         <a href="#ayuda">Ayuda</a>
       </nav>
 
       <div className="nav-actions">
-        <a className="nav-search" href="#buscar-productos"
-          onClick={() => document.getElementById("buscar-productos")?.focus({ preventScroll: true })}>
+        <a className="nav-search" href="/productos#buscar-productos"
+          onClick={() => isCatalog && document.getElementById("buscar-productos")?.focus({ preventScroll: true })}>
           Buscar
         </a>
         {sessionLoading ? null : currentUser ? (

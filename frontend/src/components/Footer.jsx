@@ -1,18 +1,18 @@
 import Brand from "./Brand";
 
-export default function Footer({ onOpenChat, onOpenCart, onOpenLogin, currentUser, onSelectCategory }) {
+export default function Footer({ onOpenChat, onOpenCart, onOpenLogin, currentUser }) {
   return (
     <footer className="footer" id="ayuda">
       <div className="voltrenia-footer-grid">
         <div>
-          <Brand href="#inicio" />
+          <Brand />
           <p>Componentes de PC, periféricos y accesorios.</p>
         </div>
         <div>
           <h2>Tienda</h2>
-          <a href="#productos" onClick={() => onSelectCategory("Todas")}>Todos los productos</a>
-          <a href="#categorias">Explorar categorías</a>
-          <a href="#nosotros">Nosotros</a>
+          <a href="/productos">Todos los productos</a>
+          <a href="/#categorias">Explorar categorías</a>
+          <a href="/#nosotros">Nosotros</a>
         </div>
         <div>
           <h2>Compra y ayuda</h2>

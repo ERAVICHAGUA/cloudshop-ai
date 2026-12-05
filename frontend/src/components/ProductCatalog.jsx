@@ -20,7 +20,7 @@ function ProductCatalog({
   return (
     <section className="products-section" id="productos">
       <div className="catalog-heading">
-        <h2>Catálogo</h2>
+        <h1>Productos</h1>
         <span className="product-counter" aria-live="polite">{filteredProducts.length} productos</span>
       </div>
 

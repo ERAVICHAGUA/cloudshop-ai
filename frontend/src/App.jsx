@@ -7,6 +7,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Benefits from "./components/Benefits";
 import CategoryShowcase from "./components/CategoryShowcase";
+import LandingHighlights from "./components/LandingHighlights";
 import ProductCatalog from "./components/ProductCatalog";
 import ProductModal from "./components/ProductModal";
 import CartPanel from "./components/CartPanel";
@@ -17,6 +18,7 @@ import About from "./components/About";
 import Footer from "./components/Footer";
 import "./App.css";
 import "./Voltrenia.css";
+import "./Landing.css";
 
 function getCheckoutLocation() {
   const params = new URLSearchParams(window.location.search);
@@ -25,24 +27,22 @@ function getCheckoutLocation() {
 }
 
 function App() {
+  const isCatalog = /^\/productos\/?$/.test(window.location.pathname);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [priceFilter, setPriceFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("Todas");
+  const [categoryFilter, setCategoryFilter] = useState(() => {
+    const category = new URLSearchParams(window.location.search).get("categoria");
+    return isCatalog && categoryList.includes(category) ? category : "Todas";
+  });
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [checkoutLocation, setCheckoutLocation] = useState(getCheckoutLocation);
   const [chatOpen, setChatOpen] = useState(false);
 
   const cart = useCart();
   const auth = useAuth();
-
-  function selectCategory(category) {
-    setSearch("");
-    setPriceFilter("all");
-    setCategoryFilter(category);
-  }
 
   function openCheckout() {
     const url = new URL(window.location.href);
@@ -87,6 +87,15 @@ function App() {
 
     loadProducts();
   }, []);
+
+  useEffect(() => {
+    document.title = isCatalog
+      ? "Productos | Voltrenia Tech"
+      : "Voltrenia Tech | Componentes y tecnología";
+    if (isCatalog && window.location.hash === "#buscar-productos") {
+      document.getElementById("buscar-productos")?.focus();
+    }
+  }, [isCatalog]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -137,6 +146,7 @@ function App() {
   return (
     <div className="store storefront">
       <Navbar
+        isCatalog={isCatalog}
         currentUser={auth.currentUser}
         sessionLoading={auth.sessionLoading}
         onLogout={auth.logout}
@@ -146,11 +156,8 @@ function App() {
       />
 
       <main>
-        <Hero />
-        <Benefits onOpenChat={() => setChatOpen(true)} />
-        <CategoryShowcase onSelect={selectCategory} />
-
-        <ProductCatalog
+        {isCatalog ? (
+          <ProductCatalog
           filteredProducts={filteredProducts}
           loading={loading}
           error={error}
@@ -166,9 +173,29 @@ function App() {
           imageMap={productImages}
           onViewDetails={setSelectedProduct}
           onAddToCart={cart.addToCart}
-        />
-
-        <About />
+          />
+        ) : (
+          <>
+            <div className="landing-opening">
+              <Hero />
+              <Benefits onOpenChat={() => setChatOpen(true)} />
+            </div>
+            <div className="landing-market">
+              <CategoryShowcase products={products} />
+              <LandingHighlights
+                products={products}
+                cart={cart.cart}
+                onViewDetails={setSelectedProduct}
+                onAddToCart={cart.addToCart}
+              />
+            </div>
+            <About
+              currentUser={auth.currentUser}
+              onOpenChat={() => setChatOpen(true)}
+              onOpenRegister={() => auth.openAuth("register")}
+            />
+          </>
+        )}
       </main>
 
       <Footer
@@ -176,7 +203,6 @@ function App() {
         onOpenCart={() => cart.setShowCart(true)}
         onOpenLogin={() => auth.openAuth("login")}
         currentUser={auth.currentUser}
-        onSelectCategory={selectCategory}
       />
 
       {auth.showAuth && <AuthModal auth={auth} />}
