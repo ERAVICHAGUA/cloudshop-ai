@@ -1,10 +1,9 @@
 
 name: CloudShop CI/CD
 
+# Despliegue dado de baja: la infraestructura de AWS fue eliminada.
+# Solo se puede ejecutar manualmente (workflow_dispatch).
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
